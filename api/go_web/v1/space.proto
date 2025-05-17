@@ -1,0 +1,214 @@
+syntax = "proto3";
+
+package api.go_web.v1;
+
+option go_package = "api/go_web/v1;v1";
+
+import "google/api/annotations.proto";
+import "base.proto";
+import "buf/validate/validate.proto";
+
+service SpaceService {
+  // 创建空间
+  rpc SpaceCreate (SpaceCreateRequest) returns (SpaceCreateResponse) {
+    option (google.api.http) = {
+      post: "/v1/space"
+      body: "*"
+    };
+  }
+  // 修改空间
+  rpc SpaceUpdate (SpaceUpdateRequest) returns (SpaceUpdateResponse) {
+    option (google.api.http) = {
+      put: "/v1/space",
+      body: "*"
+    };
+  }
+  // 获取空间列表和角色信息
+  rpc SpaceListWithUser (SpaceListWithUserRequest) returns (SpaceListWithUserResponse) {
+    option (google.api.http) = {
+      post: "/v1/spaces",
+      body: "*"
+    };
+  }
+  // 删除空间
+  rpc SpaceDelete (SpaceDeleteRequest) returns (SpaceDeleteResponse) {
+    option (google.api.http) = {
+      delete: "/v1/space/{id}",
+    };
+  }
+  // 根据用户id查询空间
+  rpc SpaceUserFindByUserId (SpaceUserFindByUserIdRequest) returns (SpaceUserFindByUserIdResponse) {
+    option (google.api.http) = {
+      post: "/v1/space/u",
+      body: "*"
+    };
+  }
+  // 根据id查询空间
+  rpc SpaceUserFindById (SpaceUserFindByIdRequest) returns (SpaceUserFindByIdResponse) {
+    option (google.api.http) = {
+      get: "/v1/space/{id}",
+    };
+  }
+  // 编辑空间
+  rpc SpaceEdit (SpaceEditRequest) returns (SpaceEditResponse) {
+    option (google.api.http) = {
+      post: "/v1/space/edit",
+      body: "*"
+    };
+  }
+  // 获取空间级别列表
+  rpc SpaceLeverList (SpaceLeverListRequest) returns (SpaceLeverListResponse) {
+    option (google.api.http) = {
+      get: "/v1/spaces",
+    };
+  }
+}
+
+message SpaceCreateRequest {
+  string space_name = 1[json_name = "spaceName",
+    (buf.validate.field).cel = {// cel校验规则
+      id: "space_name.length" // 唯一ID
+      message: "空间名称不符合要求" // 校验失败的错误信息
+      expression: "this.size() >= 1 && this.size() <= 30" // cel表达式 校验条件
+    },
+    (buf.validate.field).string.min_len = 1, (buf.validate.field).string.max_len = 30];
+  int64 space_level = 2[json_name = "spaceLevel",
+    (buf.validate.field).cel = {
+    id: "space_level.value"
+    message: "空间级别不存在"
+    expression: "this >=0 && this <=2"
+  },
+    (buf.validate.field).int64 = {gte: 0, lte: 2}];
+  int32 space_type = 3[json_name = "spaceType",
+    (buf.validate.field).cel = {
+    id: "space_type.value"
+    message: "空间类型不存在"
+    expression: "this >=0 && this <=1"
+  },
+    (buf.validate.field).int32 = {gte: 0, lte: 1}];
+}
+
+message SpaceCreateResponse {
+}
+
+message SpaceUpdateRequest{
+  string  id = 1;
+  string  space_name = 2[json_name = "spaceName"];
+  int64  space_level = 3[json_name = "spaceLever"];
+  int64  max_size = 4[json_name = "maxSize"];
+  int64  max_count = 5[json_name = "maxCount"];
+  int32 space_type = 6[json_name = "spaceType",
+    (buf.validate.field).cel = {
+      id: "space_type.value"
+      message: "空间类型不存在"
+      expression: "this >=0 && this <=1"
+    },
+    (buf.validate.field).int32 = {gte: 0, lte: 1}];
+}
+
+message SpaceUpdateResponse{
+}
+
+message SpaceListWithUserRequest{
+  string  id = 1;
+  string  space_name = 2[json_name = "spaceName"];
+  int64  space_level = 3[json_name = "spaceLever"];
+  string  user_id = 6[json_name = "userId"];
+  int32  page = 4[json_name = "page"];
+  int32  size = 5[json_name = "size"];
+}
+
+message SpaceListWithUserResponse{
+  repeated SpaceAndUserResponse records = 1[json_name = "records"];
+  int32  total = 2;
+}
+message SpaceAndUserResponse{
+  string  id = 1;
+  string  space_name = 2[json_name = "spaceName"];
+  int64  space_level = 3[json_name = "spaceLever"];
+  int64  max_size = 4[json_name = "maxSize"];
+  int64  max_count = 5[json_name = "maxCount"];
+  int64  total_size = 6[json_name = "totalSize"];
+  int64  total_count = 7[json_name = "totalCount"];
+  string  user_id = 8[json_name = "userId"];
+  string  created_at = 9[json_name = "createdAt"];
+  string  edit_at = 10[json_name = "editAt"];
+  string  updated_at = 11[json_name = "updatedAt"];
+  int32  space_type = 12[json_name = "spaceType"];
+  UserData user = 13[json_name = "user"];
+}
+
+message SpaceAndUserData{
+  string  id = 1;
+  string  space_name = 2;
+  int64  space_level = 3;
+  int64  max_size = 4;
+  int64  max_count = 5;
+  int64  total_size = 6;
+  int64  total_count = 7;
+  string  user_id = 8;
+  string  created_at = 9;
+  string  edit_at = 10;
+  string  updated_at = 11;
+  string uid = 12;
+  string nickname =13;
+  string phone = 14;
+  int32 role_id = 15;
+  string avatar = 16;
+  int64 sex = 17;
+  string email = 18;
+  string create_by = 19;
+  string update_by = 20;
+  string remark = 21;
+  int32 status = 22;
+  string username = 23;
+  string password = 24;
+  int32 space_type = 25;
+}
+message SpaceDeleteRequest{
+  string  id = 1;
+}
+
+message SpaceDeleteResponse{
+}
+message SpaceUserFindByIdRequest{
+  string  id = 1;
+}
+
+message SpaceUserFindByIdResponse{
+  SpaceData data = 1;
+}
+message SpaceUserFindByUserIdRequest{
+  int32 space_type = 1[json_name = "spaceType",
+    (buf.validate.field).cel = {
+      id: "space_type.value"
+      message: "空间类型不存在"
+      expression: "this >=0 && this <=1"
+    },
+    (buf.validate.field).int32 = {gte: 0, lte: 1}];
+}
+
+message SpaceUserFindByUserIdResponse{
+  SpaceData data = 1;
+}
+
+message SpaceEditRequest{
+  string  id = 1;
+  string  space_name = 2[json_name = "spaceName"];
+  int64  space_level = 3[json_name = "spaceLever"];
+}
+
+message SpaceEditResponse{
+}
+message SpaceLeverListRequest{
+}
+
+message SpaceLeverListResponse{
+  repeated SpaceLeverData records = 1;
+}
+message SpaceLeverData{
+  string text = 1;
+  int64 value = 2;
+  int64 max_count = 3[json_name="maxCount"];
+  int64 max_size = 4[json_name="maxSize"];
+}

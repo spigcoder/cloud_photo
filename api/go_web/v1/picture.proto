@@ -1,0 +1,376 @@
+syntax = "proto3";
+
+
+package api.go_web.v1;
+
+option go_package = "api/go_web/v1;v1";
+
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+import "base.proto";
+import "ai.proto";
+import "buf/validate/validate.proto";
+
+// 图片路由
+service PictureService{
+  // 更新or编辑图片 普通用户使用
+  rpc PictureEdit (PictureEditRequest) returns (PictureEditResponse){
+    option (google.api.http) = {
+      put: "/v1/picture"
+      body: "*"
+    };
+  };
+  // 更新图片 管理员使用
+  rpc PictureUpdate (PictureUpdateRequest) returns (PictureUpdateResponse){
+    option (google.api.http) = {
+      post: "/v1/picture"
+      body: "*"
+    };
+  };
+  // 获取图片列表 管理员使用
+  rpc PictureList (PictureListRequest) returns (PictureListResponse){
+    option (google.api.http) = {
+      post: "/v1/pictures"
+      body: "*"
+    };
+  };
+  // 获取图片列表 用户使用
+  rpc PictureListUsing (PictureListRequest) returns (PictureListUsingResponse){
+    option (google.api.http) = {
+      post: "/v1/pictures/u"
+      body: "*"
+    };
+  };
+  // 删除图片
+  rpc PictureDelete (PictureDeleteRequest) returns (PictureDeleteResponse){
+    option (google.api.http) = {
+      delete: "/v1/picture/{pid}"
+    };
+  };
+
+  // 获取图片标签(用于首页展示)
+  rpc PictureTagCategory (PictureTagCategoryRequest) returns(PictureTagCategoryResponse){
+    option (google.api.http) = {
+      get: "/v1/picture/tag-category"
+    };
+  };
+  // 根据id获取图片
+  rpc PictureFindById (PictureFindByIdRequest) returns (PictureFindByIdResponse){
+    option (google.api.http) = {
+      post: "/v1/picture/one"
+      body: "*"
+    };
+  };
+  // 根据id获取图片以及作者信息
+  rpc PictureAndUserFindById (PictureAndUserFindByIdRequest) returns (PictureAndUserFindByIdResponse){
+    option (google.api.http) = {
+      get: "/v1/picture/u/{pid}"
+    };
+  };
+  // 图片审核
+  rpc PictureReview (PictureReviewRequest) returns (PictureReviewResponse){
+    option (google.api.http) = {
+      post: "/v1/picture/review"
+      body: "*"
+    };
+  };
+  // 爬取网图
+  rpc PictureUploadByBatch (PictureUploadByBatchRequest) returns (PictureUploadByBatchResponse){
+    option (google.api.http) = {
+      post: "/v1/picture/batch"
+      body: "*"
+    };
+  };
+  // 分页获取图片 有缓存
+  rpc PictureListCache (PictureListCacheRequest) returns (PictureListCacheResponse){
+    option (google.api.http) = {
+      post: "/v1/picture/cache"
+      body: "*"
+    };
+  };
+  // 以图搜图
+  rpc PictureSearchBySearch (PictureSearchBySearchRequest) returns (PictureSearchBySearchResponse){
+    option (google.api.http) = {
+      post: "/v1/picture/search"
+      body: "*"
+    };
+  };
+  // 根据颜色查询数据
+  rpc PictureSearchByColor (PictureSearchByColorRequest) returns (PictureSearchByColorResponse){
+    option (google.api.http) = {
+      post: "/v1/pictures/color"
+      body: "*"
+    };
+  };
+  // 批量修改图片信息
+  rpc PictureListEdit (PictureListEditRequest) returns (PictureListEditResponse){
+    option (google.api.http) = {
+      put: "/v1/pictures"
+      body: "*"
+    };
+  };
+  // 创建AI扩图任务
+  rpc PictureCreateOutPaintingTask (PictureCreateOutPaintingTaskRequest) returns (PictureCreateOutPaintingTaskResponse){
+    option (google.api.http) = {
+      post: "/v1/picture/out"
+      body: "*"
+    };
+  };
+  // 获取Ai扩图任务结果
+  rpc PictureGetOutPaintingTask(PictureGetOutPaintingTaskRequest) returns (PictureGetOutPaintingTaskResponse){
+    option (google.api.http) = {
+      get: "/v1/picture/out/{task_id}"
+    };
+  };
+}
+
+
+message PictureEditRequest {
+  string pid = 1;
+  string pic_name = 2[json_name = "picName"];
+  string introduction = 3;
+  string category = 4;
+  repeated string tags = 5;
+}
+
+message PictureEditResponse {
+}
+message PictureUpdateRequest {
+  string pid = 1;
+  string pic_name = 2[json_name = "picName"];
+  string introduction = 3;
+  string category = 4;
+  repeated string tags = 5;
+}
+
+message PictureUpdateResponse {
+}
+
+
+message PictureCreateResponse {
+}
+
+message PictureListRequest {
+  string pid = 1;
+  string category = 2;
+  repeated string tags = 3;
+  int64 pic_size = 4[json_name = "picSize"];
+  int64 pic_width = 5[json_name = "picWidth"];
+  int64 pic_height = 6[json_name = "picHeight"];
+  int64 pic_scale = 7[json_name = "picScale"];
+  string pic_format = 8[json_name = "picFormat"];
+  string search_text = 9[json_name = "searchText"];
+  int32 page = 10[json_name = "page"];
+  int32 size = 11[json_name = "size",
+    (buf.validate.field).cel = {
+      id: "size.value"
+      message: "爬我网站呢？"
+      expression: "this >=0 && this <=15"
+    },
+    (buf.validate.field).int32 = {gte: 0, lte: 15}];
+  string pic_name = 12[json_name = "picName"];
+  string introduction = 13;
+  int32 review_status = 14[json_name = "reviewStatus"];
+  string space_id = 15[json_name = "spaceId"];
+  string start_edit_time = 16[json_name = "startEditTime"];
+  string end_edit_time = 17[json_name = "endEditTime"];
+  string ave = 18[json_name = "ave"];
+}
+
+message PictureListResponse {
+  repeated PictureData records = 1[json_name = "records"];
+  int32  total = 2;
+}
+
+message PictureListUsingRequest {
+  string category = 1;
+  repeated string tags = 2;
+  string search_text = 3[json_name = "searchText"];
+  int32 page = 4[json_name = "page"];
+  int32 size = 5[json_name = "size",
+    (buf.validate.field).cel = {
+      id: "size.value"
+      message: "爬我网站呢？"
+      expression: "this >=0 && this <=15"
+    },
+    (buf.validate.field).int32 = {gte: 0, lte: 15}];
+}
+
+message PictureListUsingResponse {
+  repeated PictureUsingList records = 1[json_name = "records"];
+  int32  total = 2;
+}
+
+
+message PictureDeleteRequest {
+  string pid = 1;
+}
+
+message PictureDeleteResponse {
+}
+message PictureTagCategoryRequest {
+}
+
+message PictureTagCategoryResponse {
+  repeated string tags = 1;
+  repeated string category = 2;
+}
+message PictureFindByIdRequest {
+  string pid = 1;
+  string space_id = 2[json_name = "spaceId"];
+}
+
+message PictureFindByIdResponse {
+  PictureData data = 1[json_name = "picture"];
+}
+
+message PictureParseInfo {
+  int64 pic_size = 3[json_name = "picSize"];
+  int64 pic_width = 4[json_name = "picWidth"];
+  int64 pic_height = 5[json_name = "picHeight"];
+  double pic_scale = 6[json_name = "picScale"];
+  string pic_format = 7[json_name = "picFormat"];
+}
+
+message PictureUsingList {
+  string id = 1;
+  string pid = 2;
+  string url = 3;
+  string pic_name = 4[json_name = "picName"];
+  string category = 6;
+  repeated string tags = 7;
+  string webp = 8;
+  string thumbnail_url = 9[json_name = "thumbnailUrl"];
+  string space_id = 10[json_name = "spaceId"];
+}
+message PictureAndUserFindByIdRequest{
+  string pid = 1;
+}
+message PictureAndUserFindByIdResponse {
+  string id = 1;
+  string pid = 2;
+  string url = 3;
+  string webp = 19;
+  string thumbnail_url = 18[json_name = "thumbnailUrl"];
+  string pic_name = 4[json_name = "picName"];
+  string introduction = 5;
+  string category = 6;
+  repeated string tags = 7;
+  int64 pic_size = 8[json_name = "picSize"];
+  int64 pic_width = 9[json_name = "picWidth"];
+  int64 pic_height = 10[json_name = "picHeight"];
+  float pic_scale = 11[json_name = "picScale"];
+  string pic_format = 12[json_name = "picFormat"];
+  string created_at = 14[json_name = "createdAt"];
+  string space_id = 13[json_name = "spaceId"];
+  UserData user = 17;
+}
+message PictureReviewRequest {
+  string pid = 1;
+  string review_message = 2[json_name = "reviewMessage"];
+  int32 review_status = 3[json_name = "reviewStatus"];
+}
+message PictureReviewResponse {
+}
+message PictureUploadByBatchRequest {
+  string search_text = 1[json_name = "searchText", //JSON序列化时对应的JSON字段
+    (buf.validate.field).cel = {// cel校验规则
+      id: "search_text.length" // 唯一ID
+      message: "关键词长度不符合要求" // 校验失败的错误信息
+      expression: "this.size() >= 1 && this.size() <= 30" // cel表达式 校验条件
+    },
+    (buf.validate.field).string.min_len = 1, (buf.validate.field).string.max_len = 30];
+  int32 count = 2[json_name = "count",
+    (buf.validate.field).cel = {
+      id: "count.value"
+      message: "抓取的图片数目不符合要求"
+      expression: "this >=1 && this <=30"
+    },
+    (buf.validate.field).int32 = {gte: 1, lte: 30}];
+  string introduction = 4[(buf.validate.field).cel = {
+    id: "introduction.length"
+    message: "简介不符合要求"
+    expression: "this.size() >=1 && this.size()  <=30"
+  },
+    (buf.validate.field).string.min_len = 1, (buf.validate.field).string.max_len = 30];
+  string category = 5[(buf.validate.field).cel = {
+    id: "category.length"
+    message: "分类请在6字数以内"
+    expression: "this.size() >=1 && this.size()  <=6"
+  },
+    (buf.validate.field).string.min_len = 1, (buf.validate.field).string.max_len = 6];
+  repeated string tags = 6;
+}
+
+message PictureUploadByBatchResponse {
+  int32 count = 1;
+}
+message PictureListCacheRequest {
+    PictureListRequest picture_list_request = 1[json_name = "pictureRequest"];
+}
+
+message PictureListCacheResponse {
+  repeated PictureData records = 1[json_name = "records"];
+  int32  total = 2;
+}
+message PictureSearchBySearchRequest {
+  string url = 1[json_name = "url"];
+}
+
+message PictureSearchBySearchResponse {
+  repeated PictureSearchBySearch records = 1[json_name = "records"];
+}
+
+message PictureSearchBySearch {
+  string thumb_url = 1[json_name = "thumbUrl"];
+  string form_url = 2[json_name = "formUrl"];
+}
+message PictureSearchByColorRequest {
+  string color = 1[json_name = "color"];
+  string space_id = 2[json_name = "spaceId"];
+}
+
+message PictureSearchByColorResponse {
+  repeated PictureUsingList records = 1[json_name = "records"];
+  int32  total = 2;
+}
+
+message PictureListEditRequest {
+  repeated string pid = 1;
+  repeated string tags = 2;
+  string category = 3;
+  string space_id = 4[json_name = "spaceId"];
+  string pic_name  = 5[json_name = "picName"];
+}
+
+message PictureListEditResponse {
+}
+message PictureCreateOutPaintingTaskRequest {
+   string pid = 1;
+  Parameters parameters = 2;
+}
+
+message PictureCreateOutPaintingTaskResponse {
+  string task_id = 1[json_name = "taskId"];
+}
+
+message PictureGetOutPaintingTaskRequest {
+  string task_id = 1[json_name = "taskId"];
+}
+
+message PictureGetOutPaintingTaskResponse {
+  int32 is_success = 1[json_name = "isSuccess"];
+  string image_url = 2[json_name = "imageUrl"];
+  string err_message = 3[json_name = "errMessage"];
+}
+message PictureTeamEditRequest {
+  string type = 1[json_name = "type"];
+  string edit_action = 2[json_name = "editAction"];
+}
+
+message PictureTeamEditResponse {
+  string type = 1[json_name = "type"];
+  string edit_action = 2[json_name = "editAction"];
+  string message = 3[json_name = "message"];
+  UserData user = 4[json_name = "user"];
+}

@@ -1,0 +1,41 @@
+syntax = "proto3";
+
+package api.go_web.v1;
+
+option go_package = "api/go_web/v1;v1";
+
+import "google/api/annotations.proto";
+
+//kratos proto client api/helloworld/v1/demo.proto
+
+service CaptchaService {
+  // 生成验证码
+  rpc CreateCaptcha (CreateCaptchaRequest) returns (CreateCaptchaResponse) {
+    option (google.api.http) = {
+      get: "/v1/captcha"
+    };
+  }
+  // 校验验证码 测试用
+  rpc VerifyCaptcha (VerifyCaptchaRequest) returns (VerifyCaptchaResponse) {
+    option (google.api.http) = {
+      post: "/v1/captcha/verify",
+      body:"*"
+    };
+  }
+}
+
+message CreateCaptchaRequest{
+}
+
+message CreateCaptchaResponse {
+  string uuid = 1;
+  string img = 2;
+}
+
+message VerifyCaptchaRequest{
+  string uuid = 1[json_name="uuid"];
+  string img = 2[json_name="img"];
+}
+
+message VerifyCaptchaResponse{
+}

@@ -1,0 +1,20 @@
+# For details on buf.yaml configuration, visit https://buf.build/docs/configuration/v2/buf-yaml
+version: v2
+modules:
+  - path: api/go_web/v1
+lint:
+  use:
+    - STANDARD # 代码检查规范
+breaking: # 兼容性检查
+  use:
+    - FILE # 基于文件历史变化检查兼容性
+  except:
+    - ENUM_VALUE_PREFIX # 允许枚举值不使用统一前缀
+    - ENUM_PASCAL_CASE # 允许枚举值不使用帕斯卡命名
+    - PACKAGE_VERSION_SUFFIX # 允许包名不包含版本后缀
+    - PACKAGE_DIRECTORY_MATCH # 允许包名和目录结构不匹配
+#  service_suffix: Service # 要求服务名称以API结尾 如service UserServiceAPI
+deps:
+  - buf.build/googleapis/googleapis
+#  - buf.build/envoyproxy/protoc-gen-validate # 已被protovalidate替换
+  - buf.build/bufbuild/protovalidate

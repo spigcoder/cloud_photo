@@ -1,0 +1,140 @@
+syntax = "proto3";
+
+package api.go_web.v1;
+
+option go_package = "api/go_web/v1;v1";
+
+import "google/api/annotations.proto";
+import "base.proto";
+
+service AnalyzeService {
+  // 空间资源占用分析
+  rpc AnalyzeSpaceUsage (AnalyzeSpaceUsageRequest) returns (AnalyzeSpaceUsageResponse) {
+    option (google.api.http) = {
+      post: "/v1/analyze/usage"
+      body: "*"
+    };
+  }
+  // 空间分类分析
+  rpc AnalyzeSpaceCategory (AnalyzeSpaceCategoryRequest) returns (AnalyzeSpaceCategoryResponse) {
+    option (google.api.http) = {
+      post: "/v1/analyze/category"
+      body: "*"
+    };
+  }
+  // 空间标签分析
+  rpc AnalyzeSpaceTags(AnalyzeSpaceTagsRequest) returns (AnalyzeSpaceTagsResponse) {
+    option (google.api.http) = {
+      post: "/v1/analyze/tags"
+      body: "*"
+    };
+  }
+  // 空间大小分析
+  rpc AnalyzeSpaceAnalyzeSize(AnalyzeSpaceAnalyzeSizeRequest) returns (AnalyzeSpaceAnalyzeSizeResponse) {
+    option (google.api.http) = {
+      post: "/v1/analyze/size"
+      body: "*"
+    };
+  }
+  // 用户上传时间行为分析
+  rpc AnalyzeSpaceAnalyzeUser(AnalyzeSpaceAnalyzeUserRequest) returns (AnalyzeSpaceAnalyzeUserResponse) {
+    option (google.api.http) = {
+      post: "/v1/analyze/user"
+      body: "*"
+    };
+  }
+  // 空间容量排行分析
+  rpc AnalyzeSpaceRankAnalyze(AnalyzeSpaceRankAnalyzeRequest) returns (AnalyzeSpaceRankAnalyzeResponse) {
+    option (google.api.http) = {
+      post: "/v1/analyze/rank"
+      body: "*"
+    };
+  }
+}
+
+message AnalyzeSpaceRequest {
+  string space_id = 1[json_name = "spaceId"];
+  bool query_public = 2[json_name = "queryPublic"];
+  bool query_all = 3[json_name = "queryAll"];
+}
+
+message AnalyzeSpaceUsageRequest {
+  AnalyzeSpaceRequest request  = 1[json_name = "request"];          // 已使用大小
+}
+
+message AnalyzeSpaceUsageResponse {
+  int64 used_size = 1[json_name = "usedSize"];          // 已使用大小
+  int64 max_size = 2[json_name = "maxSize"];           // 总大小
+  int64 used_count = 4[json_name = "usedCount"];          // 当前图片数量
+  int64 max_count = 5[json_name = "maxCount"];           // 最大图片数量
+  float size_usage_ratio = 3[json_name = "sizeUsageRatio"];   // 空间使用比例
+  float count_usage_ratio = 6[json_name = "countUsageRatio"];  // 图片数量占比
+}
+
+message AnalyzeSpaceCategoryRequest {
+  AnalyzeSpaceRequest request  = 1[json_name = "request"];
+}
+
+message AnalyzeSpaceCategory {
+  string category = 1[json_name = "category"];
+  int64 count = 2[json_name = "count"];
+  int64 total_size = 3[json_name = "totalSize"];
+}
+
+message AnalyzeSpaceCategoryResponse {
+  repeated  AnalyzeSpaceCategory data = 1[json_name = "data"];
+}
+
+message AnalyzeSpaceTagsRequest {
+  AnalyzeSpaceRequest request  = 1[json_name = "request"];
+}
+
+message AnalyzeSpaceTags {
+  string tags = 1[json_name = "tags"];
+  int64 count = 2[json_name = "count"];
+}
+
+message AnalyzeSpaceTagsResponse {
+  repeated  AnalyzeSpaceTags data = 1[json_name = "data"];
+}
+message AnalyzeSpaceAnalyzeSizeRequest {
+  AnalyzeSpaceRequest request  = 1[json_name = "request"];
+}
+
+message AnalyzeSpaceSize {
+  string size_range = 1[json_name = "sizeRange"];
+  int64 count = 2[json_name = "count"];
+}
+
+message AnalyzeSpaceAnalyzeSizeResponse {
+  repeated  AnalyzeSpaceSize data = 1[json_name = "data"];
+}
+message AnalyzeSpaceAnalyzeUserRequest {
+  AnalyzeSpaceRequest request  = 1[json_name = "request"];
+  string user_id = 2[json_name = "userId"];
+  string time_dimension = 3[json_name = "timeDimension"];
+}
+
+message AnalyzeSpaceUser {
+  string period = 1[json_name = "period"];
+  int64 count = 2[json_name = "count"];
+}
+
+message AnalyzeSpaceAnalyzeUserResponse {
+  repeated  AnalyzeSpaceUser data = 1[json_name = "data"];
+}
+message AnalyzeSpaceRankAnalyzeRequest {
+  int32 top = 3[json_name = "top"];
+}
+
+message AnalyzeSpaceRank {
+  string  id = 1;
+  string  space_name = 2[json_name = "spaceName"];
+  int64  total_size = 3[json_name = "totalSize"];
+  string  user_id = 4[json_name = "userId"];
+}
+
+message AnalyzeSpaceRankAnalyzeResponse {
+  repeated  AnalyzeSpaceRank data = 1[json_name = "data"];
+}
+

@@ -1,0 +1,161 @@
+syntax = "proto3";
+
+package api.go_web.v1;
+option go_package = "api/go_web/v1;v1";
+
+import "google/api/annotations.proto";
+import "buf/validate/validate.proto";
+import "google/protobuf/timestamp.proto";
+import "base.proto";
+
+// 角色管理
+service RolesService{
+  // 创建角色
+  rpc CreateRoles (CreateRolesRequest) returns (CreateRolesResponse){
+    option (google.api.http) = {
+      post: "/v1/role"
+      body: "*"
+    };
+  };
+  // 更新角色
+  rpc UpdateRoles (UpdateRolesRequest) returns (UpdateRolesResponse){
+    option (google.api.http) = {
+      put: "/v1/role"
+      body: "*"
+    };
+  };
+  // 角色列表
+  rpc ListRoles (ListRolesRequest) returns (ListRolesResponse){
+    option (google.api.http) = {
+      post: "/v1/roles"
+      body: "*"
+    };
+  };
+  // 更改角色状态
+  rpc ChangeRoleStatus (ChangeRoleStatusRequest) returns (ChangeRoleStatusResponse) {
+      option (google.api.http) = {
+          put: "/v1/role/status"
+          body: "*"
+      };
+  };
+  // 删除角色
+  rpc DeleteRoles (DeleteRolesRequest) returns (DeleteRolesResponse){
+    option (google.api.http) = {
+      delete: "/v1/role/{id}"
+    };
+  };
+  // 测试用
+  rpc RolesTest (RolesTestRequest) returns (RolesTestResponse){
+    option (google.api.http) = {
+      get: "/v1/role/test"
+    };
+  };
+  // 获取角色
+  rpc GetRoles (GetRolesRequest) returns (GetRolesResponse){
+    option (google.api.http) = {
+      get: "/v1/role/{id}"
+    };
+  };
+  // 获取角色所有接口权限
+  rpc GetRoleApis (GetRoleApisRequest) returns (GetRoleApisResponse){
+    option (google.api.http) = {
+      post: "/v1/role/api"
+      body: "*"
+    };
+  };
+  // 删除角色接口权限
+  rpc RoleApisDelete (RoleApisDeleteRequest) returns (RoleApisDeleteResponse){
+    option (google.api.http) = {
+      post: "/v1/role/api/d"
+      body: "*"
+    };
+  };
+  // 保存角色接口权限
+  rpc RoleApisSave (RoleApisSaveRequest) returns (RoleApisSaveResponse){
+    option (google.api.http) = {
+      post: "/v1/role/api/u"
+      body: "*"
+    };
+  };
+}
+
+message CreateRolesRequest {
+  string role_name = 1[json_name = "roleName"];
+  string role_key = 2[json_name = "roleKey"];
+  int32 status = 4;
+  string remark = 5;
+  string rid = 6;
+  string parent_id = 7[ json_name = "parentId"];
+  repeated ApiBase api_ids = 8[json_name = "apiIds"];
+}
+
+message CreateRolesResponse {}
+
+message UpdateRolesRequest {
+  string role_name = 1[json_name = "roleName"];
+  string role_key = 2[json_name = "roleKey"];
+  string remark = 3;
+  string rid = 4;
+  int32 status = 5;
+  string parent_id = 6[ json_name = "parentId"];
+}
+message UpdateRolesResponse {
+
+}
+
+message DeleteRolesRequest {
+  string id = 1;
+}
+message DeleteRolesResponse {}
+
+message GetRolesRequest {
+  int64 id = 1;
+}
+message GetRolesResponse {
+    RoleData role = 1;
+}
+
+message ListRolesRequest {
+  int32 page = 1;
+  int32 size = 2;
+  int32 status = 3;
+  string role_name = 4[json_name = "roleName"];
+  string role_key = 5[json_name = "roleKey"];
+}
+
+message ListRolesResponse {
+  int32 total = 1;
+  repeated RoleData roles = 2[json_name="records"];
+}
+
+
+message ChangeRoleStatusRequest{
+  string rid = 1;
+  int32 status = 2;
+};
+message ChangeRoleStatusResponse{};
+message RolesTestRequest {
+}
+message RolesTestResponse {
+}
+message GetRoleApisRequest {
+  string role_key = 5[json_name = "roleKey"];
+}
+message GetRoleApisResponse {
+  repeated CasbinData records = 2[json_name="records"];
+}
+
+message RoleApisDeleteRequest {
+  repeated int64 ids = 1[json_name = "ids"];
+  string role_key = 2[json_name = "roleKey"];
+}
+message RoleApisDeleteResponse {
+}
+
+message RoleApisSaveRequest {
+  repeated int64 ids = 1[json_name = "ids"];
+  string role_key = 2[json_name = "roleKey"];
+}
+message RoleApisSaveResponse {
+
+}

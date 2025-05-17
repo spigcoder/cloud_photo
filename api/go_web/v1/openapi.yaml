@@ -1,0 +1,2548 @@
+# Generated with protoc-gen-openapi
+# https://github.com/google/gnostic/tree/master/cmd/protoc-gen-openapi
+
+openapi: 3.0.3
+info:
+    title: Go Web API
+    version: 0.0.1
+paths:
+    /v1/analyze/category:
+        post:
+            tags:
+                - AnalyzeService
+            description: 空间分类分析
+            operationId: AnalyzeService_AnalyzeSpaceCategory
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/api.go_web.v1.AnalyzeSpaceCategoryRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.go_web.v1.AnalyzeSpaceCategoryResponse'
+    /v1/analyze/rank:
+        post:
+            tags:
+                - AnalyzeService
+            description: 空间容量排行分析
+            operationId: AnalyzeService_AnalyzeSpaceRankAnalyze
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/api.go_web.v1.AnalyzeSpaceRankAnalyzeRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.go_web.v1.AnalyzeSpaceRankAnalyzeResponse'
+    /v1/analyze/size:
+        post:
+            tags:
+                - AnalyzeService
+            description: 空间大小分析
+            operationId: AnalyzeService_AnalyzeSpaceAnalyzeSize
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/api.go_web.v1.AnalyzeSpaceAnalyzeSizeRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.go_web.v1.AnalyzeSpaceAnalyzeSizeResponse'
+    /v1/analyze/tags:
+        post:
+            tags:
+                - AnalyzeService
+            description: 空间标签分析
+            operationId: AnalyzeService_AnalyzeSpaceTags
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/api.go_web.v1.AnalyzeSpaceTagsRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.go_web.v1.AnalyzeSpaceTagsResponse'
+    /v1/analyze/usage:
+        post:
+            tags:
+                - AnalyzeService
+            description: 空间资源占用分析
+            operationId: AnalyzeService_AnalyzeSpaceUsage
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/api.go_web.v1.AnalyzeSpaceUsageRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.go_web.v1.AnalyzeSpaceUsageResponse'
+    /v1/analyze/user:
+        post:
+            tags:
+                - AnalyzeService
+            description: 用户上传时间行为分析
+            operationId: AnalyzeService_AnalyzeSpaceAnalyzeUser
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/api.go_web.v1.AnalyzeSpaceAnalyzeUserRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.go_web.v1.AnalyzeSpaceAnalyzeUserResponse'
+    /v1/api:
+        get:
+            tags:
+                - ApisService
+            description: 刷新所有接口内容
+            operationId: ApisService_RefreshApis
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.go_web.v1.RefreshApisResponse'
+    /v1/apis:
+        post:
+            tags:
+                - ApisService
+            description: 分页获取接口列表
+            operationId: ApisService_ListApis
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/api.go_web.v1.ListApisRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.go_web.v1.ListApisResponse'
+    /v1/apis/group:
+        get:
+            tags:
+                - ApisService
+            description: 获取接口分组
+            operationId: ApisService_ApisGroups
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.go_web.v1.ApisGroupsResponse'
+    /v1/captcha:
+        get:
+            tags:
+                - CaptchaService
+            description: 生成验证码
+            operationId: CaptchaService_CreateCaptcha
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.go_web.v1.CreateCaptchaResponse'
+    /v1/captcha/verify:
+        post:
+            tags:
+                - CaptchaService
+            description: 校验验证码 测试用
+            operationId: CaptchaService_VerifyCaptcha
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/api.go_web.v1.VerifyCaptchaRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.go_web.v1.VerifyCaptchaResponse'
+    /v1/file/down:
+        post:
+            tags:
+                - FileLoadService
+            description: 下载文件
+            operationId: FileLoadService_DownLoad
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/api.go_web.v1.DownLoadRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.go_web.v1.DownLoadResponse'
+    /v1/file/url:
+        post:
+            tags:
+                - FileLoadService
+            description: 通过url下载第三方文件
+            operationId: FileLoadService_UploadPictureByUrl
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/api.go_web.v1.UploadPictureByUrlRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.go_web.v1.UploadPictureByUrlResponse'
+    /v1/id:
+        get:
+            tags:
+                - SnowflakeService
+            description: 获取id
+            operationId: SnowflakeService_CreateId
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.go_web.v1.CreateIdResponse'
+    /v1/picture:
+        put:
+            tags:
+                - PictureService
+            description: 更新or编辑图片 普通用户使用
+            operationId: PictureService_PictureEdit
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/api.go_web.v1.PictureEditRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.go_web.v1.PictureEditResponse'
+        post:
+            tags:
+                - PictureService
+            description: 更新图片 管理员使用
+            operationId: PictureService_PictureUpdate
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/api.go_web.v1.PictureUpdateRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.go_web.v1.PictureUpdateResponse'
+    /v1/picture/batch:
+        post:
+            tags:
+                - PictureService
+            description: 爬取网图
+            operationId: PictureService_PictureUploadByBatch
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/api.go_web.v1.PictureUploadByBatchRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.go_web.v1.PictureUploadByBatchResponse'
+    /v1/picture/cache:
+        post:
+            tags:
+                - PictureService
+            description: 分页获取图片 有缓存
+            operationId: PictureService_PictureListCache
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/api.go_web.v1.PictureListCacheRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.go_web.v1.PictureListCacheResponse'
+    /v1/picture/one:
+        post:
+            tags:
+                - PictureService
+            description: 根据id获取图片
+            operationId: PictureService_PictureFindById
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/api.go_web.v1.PictureFindByIdRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.go_web.v1.PictureFindByIdResponse'
+    /v1/picture/out:
+        post:
+            tags:
+                - PictureService
+            description: 创建AI扩图任务
+            operationId: PictureService_PictureCreateOutPaintingTask
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/api.go_web.v1.PictureCreateOutPaintingTaskRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.go_web.v1.PictureCreateOutPaintingTaskResponse'
+    /v1/picture/out/{task_id}:
+        get:
+            tags:
+                - PictureService
+            description: 获取Ai扩图任务结果
+            operationId: PictureService_PictureGetOutPaintingTask
+            parameters:
+                - name: task_id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.go_web.v1.PictureGetOutPaintingTaskResponse'
+    /v1/picture/review:
+        post:
+            tags:
+                - PictureService
+            description: 图片审核
+            operationId: PictureService_PictureReview
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/api.go_web.v1.PictureReviewRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.go_web.v1.PictureReviewResponse'
+    /v1/picture/search:
+        post:
+            tags:
+                - PictureService
+            description: 以图搜图
+            operationId: PictureService_PictureSearchBySearch
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/api.go_web.v1.PictureSearchBySearchRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.go_web.v1.PictureSearchBySearchResponse'
+    /v1/picture/tag-category:
+        get:
+            tags:
+                - PictureService
+            description: 获取图片标签(用于首页展示)
+            operationId: PictureService_PictureTagCategory
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.go_web.v1.PictureTagCategoryResponse'
+    /v1/picture/u/{pid}:
+        get:
+            tags:
+                - PictureService
+            description: 根据id获取图片以及作者信息
+            operationId: PictureService_PictureAndUserFindById
+            parameters:
+                - name: pid
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.go_web.v1.PictureAndUserFindByIdResponse'
+    /v1/picture/{pid}:
+        delete:
+            tags:
+                - PictureService
+            description: 删除图片
+            operationId: PictureService_PictureDelete
+            parameters:
+                - name: pid
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.go_web.v1.PictureDeleteResponse'
+    /v1/pictures:
+        put:
+            tags:
+                - PictureService
+            description: 批量修改图片信息
+            operationId: PictureService_PictureListEdit
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/api.go_web.v1.PictureListEditRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.go_web.v1.PictureListEditResponse'
+        post:
+            tags:
+                - PictureService
+            description: 获取图片列表 管理员使用
+            operationId: PictureService_PictureList
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/api.go_web.v1.PictureListRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.go_web.v1.PictureListResponse'
+    /v1/pictures/color:
+        post:
+            tags:
+                - PictureService
+            description: 根据颜色查询数据
+            operationId: PictureService_PictureSearchByColor
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/api.go_web.v1.PictureSearchByColorRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.go_web.v1.PictureSearchByColorResponse'
+    /v1/pictures/u:
+        post:
+            tags:
+                - PictureService
+            description: 获取图片列表 用户使用
+            operationId: PictureService_PictureListUsing
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/api.go_web.v1.PictureListRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.go_web.v1.PictureListUsingResponse'
+    /v1/role:
+        put:
+            tags:
+                - RolesService
+            description: 更新角色
+            operationId: RolesService_UpdateRoles
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/api.go_web.v1.UpdateRolesRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.go_web.v1.UpdateRolesResponse'
+        post:
+            tags:
+                - RolesService
+            description: 创建角色
+            operationId: RolesService_CreateRoles
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/api.go_web.v1.CreateRolesRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.go_web.v1.CreateRolesResponse'
+    /v1/role/api:
+        post:
+            tags:
+                - RolesService
+            description: 获取角色所有接口权限
+            operationId: RolesService_GetRoleApis
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/api.go_web.v1.GetRoleApisRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.go_web.v1.GetRoleApisResponse'
+    /v1/role/api/d:
+        post:
+            tags:
+                - RolesService
+            description: 删除角色接口权限
+            operationId: RolesService_RoleApisDelete
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/api.go_web.v1.RoleApisDeleteRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.go_web.v1.RoleApisDeleteResponse'
+    /v1/role/api/u:
+        post:
+            tags:
+                - RolesService
+            description: 保存角色接口权限
+            operationId: RolesService_RoleApisSave
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/api.go_web.v1.RoleApisSaveRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.go_web.v1.RoleApisSaveResponse'
+    /v1/role/status:
+        put:
+            tags:
+                - RolesService
+            description: 更改角色状态
+            operationId: RolesService_ChangeRoleStatus
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/api.go_web.v1.ChangeRoleStatusRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.go_web.v1.ChangeRoleStatusResponse'
+    /v1/role/test:
+        get:
+            tags:
+                - RolesService
+            description: 测试用
+            operationId: RolesService_RolesTest
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.go_web.v1.RolesTestResponse'
+    /v1/role/{id}:
+        get:
+            tags:
+                - RolesService
+            description: 获取角色
+            operationId: RolesService_GetRoles
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.go_web.v1.GetRolesResponse'
+        delete:
+            tags:
+                - RolesService
+            description: 删除角色
+            operationId: RolesService_DeleteRoles
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.go_web.v1.DeleteRolesResponse'
+    /v1/roles:
+        post:
+            tags:
+                - RolesService
+            description: 角色列表
+            operationId: RolesService_ListRoles
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/api.go_web.v1.ListRolesRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.go_web.v1.ListRolesResponse'
+    /v1/space:
+        put:
+            tags:
+                - SpaceService
+            description: 修改空间
+            operationId: SpaceService_SpaceUpdate
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/api.go_web.v1.SpaceUpdateRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.go_web.v1.SpaceUpdateResponse'
+        post:
+            tags:
+                - SpaceService
+            description: 创建空间
+            operationId: SpaceService_SpaceCreate
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/api.go_web.v1.SpaceCreateRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.go_web.v1.SpaceCreateResponse'
+    /v1/space-users:
+        put:
+            tags:
+                - SpaceUserService
+            description: 团队空间成员搜索
+            operationId: SpaceUserService_SpaceUserQuery
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/api.go_web.v1.SpaceUserQueryRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.go_web.v1.SpaceUserQueryResponse'
+        post:
+            tags:
+                - SpaceUserService
+            description: 团队空间成员(添加)创建
+            operationId: SpaceUserService_SpaceUserCreate
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/api.go_web.v1.SpaceUserCreateRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.go_web.v1.SpaceUserCreateResponse'
+    /v1/space-users/edit:
+        post:
+            tags:
+                - SpaceUserService
+            description: 团队空间成员编辑
+            operationId: SpaceUserService_SpaceUserEdit
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/api.go_web.v1.SpaceUserEditRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.go_web.v1.SpaceUserEditResponse'
+    /v1/space-users/list:
+        post:
+            tags:
+                - SpaceUserService
+            description: 获取我加入的团队列表
+            operationId: SpaceUserService_SpaceUserList
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/api.go_web.v1.SpaceUserListRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.go_web.v1.SpaceUserListResponse'
+    /v1/space-users/remove:
+        put:
+            tags:
+                - SpaceUserService
+            description: 团队成员删除
+            operationId: SpaceUserService_SpaceUserDeleteUser
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/api.go_web.v1.SpaceUserDeleteUserRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.go_web.v1.SpaceUserDeleteUserResponse'
+    /v1/space-users/{id}:
+        delete:
+            tags:
+                - SpaceUserService
+            description: 团队空间删除
+            operationId: SpaceUserService_SpaceUserDelete
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.go_web.v1.SpaceUserDeleteResponse'
+    /v1/space-users/{space_id}:
+        get:
+            tags:
+                - SpaceUserService
+            description: 获取团队空间成员个人权限(当前登录用户使用)
+            operationId: SpaceUserService_SpaceUserRole
+            parameters:
+                - name: space_id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.go_web.v1.SpaceUserRoleResponse'
+    /v1/space/edit:
+        post:
+            tags:
+                - SpaceService
+            description: 编辑空间
+            operationId: SpaceService_SpaceEdit
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/api.go_web.v1.SpaceEditRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.go_web.v1.SpaceEditResponse'
+    /v1/space/u:
+        post:
+            tags:
+                - SpaceService
+            description: 根据用户id查询空间
+            operationId: SpaceService_SpaceUserFindByUserId
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/api.go_web.v1.SpaceUserFindByUserIdRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.go_web.v1.SpaceUserFindByUserIdResponse'
+    /v1/space/{id}:
+        get:
+            tags:
+                - SpaceService
+            description: 根据id查询空间
+            operationId: SpaceService_SpaceUserFindById
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.go_web.v1.SpaceUserFindByIdResponse'
+        delete:
+            tags:
+                - SpaceService
+            description: 删除空间
+            operationId: SpaceService_SpaceDelete
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.go_web.v1.SpaceDeleteResponse'
+    /v1/spaces:
+        get:
+            tags:
+                - SpaceService
+            description: 获取空间级别列表
+            operationId: SpaceService_SpaceLeverList
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.go_web.v1.SpaceLeverListResponse'
+        post:
+            tags:
+                - SpaceService
+            description: 获取空间列表和角色信息
+            operationId: SpaceService_SpaceListWithUser
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/api.go_web.v1.SpaceListWithUserRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.go_web.v1.SpaceListWithUserResponse'
+    /v1/user:
+        put:
+            tags:
+                - SysUserService
+            description: 用户修改密码
+            operationId: SysUserService_SysUserUpdatePassword
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/api.go_web.v1.SysUserUpdatePasswordRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.go_web.v1.SysUserUpdatePasswordResponse'
+        post:
+            tags:
+                - SysUserService
+            description: 管理员创建用户
+            operationId: SysUserService_CreateSysUser
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/api.go_web.v1.CreateSysUserRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.go_web.v1.CreateSysUserResponse'
+    /v1/user/login:
+        post:
+            tags:
+                - SysUserService
+            description: 用户登录
+            operationId: SysUserService_SysUserLogin
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/api.go_web.v1.SysUserLoginRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.go_web.v1.SysUserLoginResponse'
+    /v1/user/register:
+        post:
+            tags:
+                - SysUserService
+            description: 用户注册
+            operationId: SysUserService_SysUserRegister
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/api.go_web.v1.SysUserRegisterRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.go_web.v1.SysUserRegisterResponse'
+    /v1/user/save:
+        post:
+            tags:
+                - SysUserService
+            description: 更新用户信息
+            operationId: SysUserService_SysUserUpdate
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/api.go_web.v1.SysUserUpdateRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.go_web.v1.SysUserUpdateResponse'
+    /v1/user/status:
+        put:
+            tags:
+                - SysUserService
+            description: 更新用户状态
+            operationId: SysUserService_ChangeStatus
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/api.go_web.v1.ChangeStatusRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.go_web.v1.ChangeStatusResponse'
+    /v1/user/u:
+        put:
+            tags:
+                - SysUserService
+            description: 更新用户密码
+            operationId: SysUserService_SysUserUpdatePasswordByAdmin
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/api.go_web.v1.SysUserUpdatePasswordByAdminRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.go_web.v1.SysUserUpdatePasswordByAdminResponse'
+    /v1/user/{uid}:
+        get:
+            tags:
+                - SysUserService
+            description: 根据id获取用户信息
+            operationId: SysUserService_SysUserFindById
+            parameters:
+                - name: uid
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.go_web.v1.SysUserFindByIdResponse'
+        delete:
+            tags:
+                - SysUserService
+            description: 删除用户
+            operationId: SysUserService_SysUserDelete
+            parameters:
+                - name: uid
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.go_web.v1.SysUserDeleteResponse'
+    /v1/users:
+        post:
+            tags:
+                - SysUserService
+            description: 获取用户列表
+            operationId: SysUserService_ListSysUser
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/api.go_web.v1.ListSysUserRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.go_web.v1.ListSysUserResponse'
+components:
+    schemas:
+        api.go_web.v1.AnalyzeSpaceAnalyzeSizeRequest:
+            type: object
+            properties:
+                request:
+                    $ref: '#/components/schemas/api.go_web.v1.AnalyzeSpaceRequest'
+        api.go_web.v1.AnalyzeSpaceAnalyzeSizeResponse:
+            type: object
+            properties:
+                data:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/api.go_web.v1.AnalyzeSpaceSize'
+        api.go_web.v1.AnalyzeSpaceAnalyzeUserRequest:
+            type: object
+            properties:
+                request:
+                    $ref: '#/components/schemas/api.go_web.v1.AnalyzeSpaceRequest'
+                user_id:
+                    type: string
+                time_dimension:
+                    type: string
+        api.go_web.v1.AnalyzeSpaceAnalyzeUserResponse:
+            type: object
+            properties:
+                data:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/api.go_web.v1.AnalyzeSpaceUser'
+        api.go_web.v1.AnalyzeSpaceCategory:
+            type: object
+            properties:
+                category:
+                    type: string
+                count:
+                    type: string
+                total_size:
+                    type: string
+        api.go_web.v1.AnalyzeSpaceCategoryRequest:
+            type: object
+            properties:
+                request:
+                    $ref: '#/components/schemas/api.go_web.v1.AnalyzeSpaceRequest'
+        api.go_web.v1.AnalyzeSpaceCategoryResponse:
+            type: object
+            properties:
+                data:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/api.go_web.v1.AnalyzeSpaceCategory'
+        api.go_web.v1.AnalyzeSpaceRank:
+            type: object
+            properties:
+                id:
+                    type: string
+                space_name:
+                    type: string
+                total_size:
+                    type: string
+                user_id:
+                    type: string
+        api.go_web.v1.AnalyzeSpaceRankAnalyzeRequest:
+            type: object
+            properties:
+                top:
+                    type: integer
+                    format: int32
+        api.go_web.v1.AnalyzeSpaceRankAnalyzeResponse:
+            type: object
+            properties:
+                data:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/api.go_web.v1.AnalyzeSpaceRank'
+        api.go_web.v1.AnalyzeSpaceRequest:
+            type: object
+            properties:
+                space_id:
+                    type: string
+                query_public:
+                    type: boolean
+                query_all:
+                    type: boolean
+        api.go_web.v1.AnalyzeSpaceSize:
+            type: object
+            properties:
+                size_range:
+                    type: string
+                count:
+                    type: string
+        api.go_web.v1.AnalyzeSpaceTags:
+            type: object
+            properties:
+                tags:
+                    type: string
+                count:
+                    type: string
+        api.go_web.v1.AnalyzeSpaceTagsRequest:
+            type: object
+            properties:
+                request:
+                    $ref: '#/components/schemas/api.go_web.v1.AnalyzeSpaceRequest'
+        api.go_web.v1.AnalyzeSpaceTagsResponse:
+            type: object
+            properties:
+                data:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/api.go_web.v1.AnalyzeSpaceTags'
+        api.go_web.v1.AnalyzeSpaceUsageRequest:
+            type: object
+            properties:
+                request:
+                    $ref: '#/components/schemas/api.go_web.v1.AnalyzeSpaceRequest'
+        api.go_web.v1.AnalyzeSpaceUsageResponse:
+            type: object
+            properties:
+                used_size:
+                    type: string
+                max_size:
+                    type: string
+                used_count:
+                    type: string
+                max_count:
+                    type: string
+                size_usage_ratio:
+                    type: number
+                    format: float
+                count_usage_ratio:
+                    type: number
+                    format: float
+        api.go_web.v1.AnalyzeSpaceUser:
+            type: object
+            properties:
+                period:
+                    type: string
+                count:
+                    type: string
+        api.go_web.v1.ApiBase:
+            type: object
+            properties:
+                path:
+                    type: string
+                method:
+                    type: string
+        api.go_web.v1.ApisData:
+            type: object
+            properties:
+                id:
+                    type: string
+                path:
+                    type: string
+                description:
+                    type: string
+                api_group:
+                    type: string
+                method:
+                    type: string
+                created_at:
+                    type: string
+                updated_at:
+                    type: string
+        api.go_web.v1.ApisGroupsResponse:
+            type: object
+            properties:
+                api_group:
+                    type: array
+                    items:
+                        type: string
+        api.go_web.v1.CasbinData:
+            type: object
+            properties:
+                id:
+                    type: string
+                ptype:
+                    type: string
+                v0:
+                    type: string
+                v1:
+                    type: string
+                v2:
+                    type: string
+        api.go_web.v1.ChangeRoleStatusRequest:
+            type: object
+            properties:
+                rid:
+                    type: string
+                status:
+                    type: integer
+                    format: int32
+        api.go_web.v1.ChangeRoleStatusResponse:
+            type: object
+            properties: {}
+        api.go_web.v1.ChangeStatusRequest:
+            type: object
+            properties:
+                user_id:
+                    type: string
+                status:
+                    type: integer
+                    format: int32
+        api.go_web.v1.ChangeStatusResponse:
+            type: object
+            properties: {}
+        api.go_web.v1.CreateCaptchaResponse:
+            type: object
+            properties:
+                uuid:
+                    type: string
+                img:
+                    type: string
+        api.go_web.v1.CreateIdResponse:
+            type: object
+            properties:
+                id:
+                    type: string
+        api.go_web.v1.CreateRolesRequest:
+            type: object
+            properties:
+                role_name:
+                    type: string
+                role_key:
+                    type: string
+                status:
+                    type: integer
+                    format: int32
+                remark:
+                    type: string
+                rid:
+                    type: string
+                parent_id:
+                    type: string
+                api_ids:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/api.go_web.v1.ApiBase'
+        api.go_web.v1.CreateRolesResponse:
+            type: object
+            properties: {}
+        api.go_web.v1.CreateSysUserRequest:
+            type: object
+            properties:
+                username:
+                    type: string
+                password:
+                    type: string
+                uuid:
+                    type: string
+                code:
+                    type: string
+                avatar:
+                    type: string
+                nickname:
+                    type: string
+                uid:
+                    type: string
+        api.go_web.v1.CreateSysUserResponse:
+            type: object
+            properties: {}
+        api.go_web.v1.DeleteRolesResponse:
+            type: object
+            properties: {}
+        api.go_web.v1.DownLoadRequest:
+            type: object
+            properties:
+                key:
+                    type: string
+        api.go_web.v1.DownLoadResponse:
+            type: object
+            properties:
+                bytes:
+                    type: string
+                    format: bytes
+        api.go_web.v1.GetRoleApisRequest:
+            type: object
+            properties:
+                role_key:
+                    type: string
+        api.go_web.v1.GetRoleApisResponse:
+            type: object
+            properties:
+                records:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/api.go_web.v1.CasbinData'
+        api.go_web.v1.GetRolesResponse:
+            type: object
+            properties:
+                role:
+                    $ref: '#/components/schemas/api.go_web.v1.RoleData'
+        api.go_web.v1.ListApisRequest:
+            type: object
+            properties:
+                api_group:
+                    type: string
+                page:
+                    type: integer
+                    format: int32
+                size:
+                    type: integer
+                    format: int32
+        api.go_web.v1.ListApisResponse:
+            type: object
+            properties:
+                records:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/api.go_web.v1.ApisData'
+                total:
+                    type: integer
+                    format: int32
+        api.go_web.v1.ListRolesRequest:
+            type: object
+            properties:
+                page:
+                    type: integer
+                    format: int32
+                size:
+                    type: integer
+                    format: int32
+                status:
+                    type: integer
+                    format: int32
+                role_name:
+                    type: string
+                role_key:
+                    type: string
+        api.go_web.v1.ListRolesResponse:
+            type: object
+            properties:
+                total:
+                    type: integer
+                    format: int32
+                roles:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/api.go_web.v1.RoleData'
+        api.go_web.v1.ListSysUserRequest:
+            type: object
+            properties:
+                username:
+                    type: string
+                uid:
+                    type: string
+                page:
+                    type: integer
+                    format: int32
+                size:
+                    type: integer
+                    format: int32
+                status:
+                    type: integer
+                    format: int32
+                role_id:
+                    type: integer
+                    format: int32
+        api.go_web.v1.ListSysUserResponse:
+            type: object
+            properties:
+                sys_user_list_vo:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/api.go_web.v1.SysUserListVO'
+                total:
+                    type: string
+        api.go_web.v1.Parameters:
+            type: object
+            properties:
+                angle:
+                    type: integer
+                    format: int32
+                left_offset:
+                    type: integer
+                    format: int32
+                right_offset:
+                    type: integer
+                    format: int32
+                top_offset:
+                    type: integer
+                    format: int32
+                bottom_offset:
+                    type: integer
+                    format: int32
+                x_scale:
+                    type: number
+                    format: float
+                y_scale:
+                    type: number
+                    format: float
+                output_ratio:
+                    type: string
+                best_quality:
+                    type: boolean
+                limit_image_size:
+                    type: boolean
+                add_watermark:
+                    type: boolean
+        api.go_web.v1.PictureAndUserFindByIdResponse:
+            type: object
+            properties:
+                id:
+                    type: string
+                pid:
+                    type: string
+                url:
+                    type: string
+                webp:
+                    type: string
+                thumbnail_url:
+                    type: string
+                pic_name:
+                    type: string
+                introduction:
+                    type: string
+                category:
+                    type: string
+                tags:
+                    type: array
+                    items:
+                        type: string
+                pic_size:
+                    type: string
+                pic_width:
+                    type: string
+                pic_height:
+                    type: string
+                pic_scale:
+                    type: number
+                    format: float
+                pic_format:
+                    type: string
+                created_at:
+                    type: string
+                space_id:
+                    type: string
+                user:
+                    $ref: '#/components/schemas/api.go_web.v1.UserData'
+        api.go_web.v1.PictureCreateOutPaintingTaskRequest:
+            type: object
+            properties:
+                pid:
+                    type: string
+                parameters:
+                    $ref: '#/components/schemas/api.go_web.v1.Parameters'
+        api.go_web.v1.PictureCreateOutPaintingTaskResponse:
+            type: object
+            properties:
+                task_id:
+                    type: string
+        api.go_web.v1.PictureData:
+            type: object
+            properties:
+                id:
+                    type: string
+                pid:
+                    type: string
+                url:
+                    type: string
+                webp:
+                    type: string
+                thumbnail_url:
+                    type: string
+                pic_name:
+                    type: string
+                introduction:
+                    type: string
+                category:
+                    type: string
+                tags:
+                    type: array
+                    items:
+                        type: string
+                pic_size:
+                    type: string
+                pic_width:
+                    type: string
+                pic_height:
+                    type: string
+                pic_scale:
+                    type: string
+                pic_format:
+                    type: string
+                user_id:
+                    type: string
+                created_at:
+                    type: string
+                    format: date-time
+                edit_at:
+                    type: string
+                    format: date-time
+                updated_at:
+                    type: string
+                    format: date-time
+                reviewer_id:
+                    type: string
+                review_message:
+                    type: string
+                review_status:
+                    type: integer
+                    format: int32
+                review_at:
+                    type: string
+                    format: date-time
+                space_id:
+                    type: string
+                ave:
+                    type: string
+        api.go_web.v1.PictureDeleteResponse:
+            type: object
+            properties: {}
+        api.go_web.v1.PictureEditRequest:
+            type: object
+            properties:
+                pid:
+                    type: string
+                pic_name:
+                    type: string
+                introduction:
+                    type: string
+                category:
+                    type: string
+                tags:
+                    type: array
+                    items:
+                        type: string
+        api.go_web.v1.PictureEditResponse:
+            type: object
+            properties: {}
+        api.go_web.v1.PictureFindByIdRequest:
+            type: object
+            properties:
+                pid:
+                    type: string
+                space_id:
+                    type: string
+        api.go_web.v1.PictureFindByIdResponse:
+            type: object
+            properties:
+                data:
+                    $ref: '#/components/schemas/api.go_web.v1.PictureData'
+        api.go_web.v1.PictureGetOutPaintingTaskResponse:
+            type: object
+            properties:
+                is_success:
+                    type: integer
+                    format: int32
+                image_url:
+                    type: string
+                err_message:
+                    type: string
+        api.go_web.v1.PictureListCacheRequest:
+            type: object
+            properties:
+                picture_list_request:
+                    $ref: '#/components/schemas/api.go_web.v1.PictureListRequest'
+        api.go_web.v1.PictureListCacheResponse:
+            type: object
+            properties:
+                records:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/api.go_web.v1.PictureData'
+                total:
+                    type: integer
+                    format: int32
+        api.go_web.v1.PictureListEditRequest:
+            type: object
+            properties:
+                pid:
+                    type: array
+                    items:
+                        type: string
+                tags:
+                    type: array
+                    items:
+                        type: string
+                category:
+                    type: string
+                space_id:
+                    type: string
+                pic_name:
+                    type: string
+        api.go_web.v1.PictureListEditResponse:
+            type: object
+            properties: {}
+        api.go_web.v1.PictureListRequest:
+            type: object
+            properties:
+                pid:
+                    type: string
+                category:
+                    type: string
+                tags:
+                    type: array
+                    items:
+                        type: string
+                pic_size:
+                    type: string
+                pic_width:
+                    type: string
+                pic_height:
+                    type: string
+                pic_scale:
+                    type: string
+                pic_format:
+                    type: string
+                search_text:
+                    type: string
+                page:
+                    type: integer
+                    format: int32
+                size:
+                    type: integer
+                    format: int32
+                pic_name:
+                    type: string
+                introduction:
+                    type: string
+                review_status:
+                    type: integer
+                    format: int32
+                space_id:
+                    type: string
+                start_edit_time:
+                    type: string
+                end_edit_time:
+                    type: string
+                ave:
+                    type: string
+        api.go_web.v1.PictureListResponse:
+            type: object
+            properties:
+                records:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/api.go_web.v1.PictureData'
+                total:
+                    type: integer
+                    format: int32
+        api.go_web.v1.PictureListUsingResponse:
+            type: object
+            properties:
+                records:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/api.go_web.v1.PictureUsingList'
+                total:
+                    type: integer
+                    format: int32
+        api.go_web.v1.PictureReviewRequest:
+            type: object
+            properties:
+                pid:
+                    type: string
+                review_message:
+                    type: string
+                review_status:
+                    type: integer
+                    format: int32
+        api.go_web.v1.PictureReviewResponse:
+            type: object
+            properties: {}
+        api.go_web.v1.PictureSearchByColorRequest:
+            type: object
+            properties:
+                color:
+                    type: string
+                space_id:
+                    type: string
+        api.go_web.v1.PictureSearchByColorResponse:
+            type: object
+            properties:
+                records:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/api.go_web.v1.PictureUsingList'
+                total:
+                    type: integer
+                    format: int32
+        api.go_web.v1.PictureSearchBySearch:
+            type: object
+            properties:
+                thumb_url:
+                    type: string
+                form_url:
+                    type: string
+        api.go_web.v1.PictureSearchBySearchRequest:
+            type: object
+            properties:
+                url:
+                    type: string
+        api.go_web.v1.PictureSearchBySearchResponse:
+            type: object
+            properties:
+                records:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/api.go_web.v1.PictureSearchBySearch'
+        api.go_web.v1.PictureTagCategoryResponse:
+            type: object
+            properties:
+                tags:
+                    type: array
+                    items:
+                        type: string
+                category:
+                    type: array
+                    items:
+                        type: string
+        api.go_web.v1.PictureUpdateRequest:
+            type: object
+            properties:
+                pid:
+                    type: string
+                pic_name:
+                    type: string
+                introduction:
+                    type: string
+                category:
+                    type: string
+                tags:
+                    type: array
+                    items:
+                        type: string
+        api.go_web.v1.PictureUpdateResponse:
+            type: object
+            properties: {}
+        api.go_web.v1.PictureUploadByBatchRequest:
+            type: object
+            properties:
+                search_text:
+                    type: string
+                count:
+                    type: integer
+                    format: int32
+                introduction:
+                    type: string
+                category:
+                    type: string
+                tags:
+                    type: array
+                    items:
+                        type: string
+        api.go_web.v1.PictureUploadByBatchResponse:
+            type: object
+            properties:
+                count:
+                    type: integer
+                    format: int32
+        api.go_web.v1.PictureUsingList:
+            type: object
+            properties:
+                id:
+                    type: string
+                pid:
+                    type: string
+                url:
+                    type: string
+                pic_name:
+                    type: string
+                category:
+                    type: string
+                tags:
+                    type: array
+                    items:
+                        type: string
+                webp:
+                    type: string
+                thumbnail_url:
+                    type: string
+                space_id:
+                    type: string
+        api.go_web.v1.RefreshApisResponse:
+            type: object
+            properties: {}
+        api.go_web.v1.RoleApisDeleteRequest:
+            type: object
+            properties:
+                ids:
+                    type: array
+                    items:
+                        type: string
+                role_key:
+                    type: string
+        api.go_web.v1.RoleApisDeleteResponse:
+            type: object
+            properties: {}
+        api.go_web.v1.RoleApisSaveRequest:
+            type: object
+            properties:
+                ids:
+                    type: array
+                    items:
+                        type: string
+                role_key:
+                    type: string
+        api.go_web.v1.RoleApisSaveResponse:
+            type: object
+            properties: {}
+        api.go_web.v1.RoleData:
+            type: object
+            properties:
+                rid:
+                    type: string
+                role_name:
+                    type: string
+                status:
+                    type: integer
+                    format: int32
+                role_key:
+                    type: string
+                create_by:
+                    type: string
+                update_by:
+                    type: string
+                remark:
+                    type: string
+                create_at:
+                    type: string
+                    format: date-time
+                update_at:
+                    type: string
+                    format: date-time
+                parent_id:
+                    type: string
+        api.go_web.v1.RolesTestResponse:
+            type: object
+            properties: {}
+        api.go_web.v1.SpaceAndUserResponse:
+            type: object
+            properties:
+                id:
+                    type: string
+                space_name:
+                    type: string
+                space_level:
+                    type: string
+                max_size:
+                    type: string
+                max_count:
+                    type: string
+                total_size:
+                    type: string
+                total_count:
+                    type: string
+                user_id:
+                    type: string
+                created_at:
+                    type: string
+                edit_at:
+                    type: string
+                updated_at:
+                    type: string
+                space_type:
+                    type: integer
+                    format: int32
+                user:
+                    $ref: '#/components/schemas/api.go_web.v1.UserData'
+        api.go_web.v1.SpaceCreateRequest:
+            type: object
+            properties:
+                space_name:
+                    type: string
+                space_level:
+                    type: string
+                space_type:
+                    type: integer
+                    format: int32
+        api.go_web.v1.SpaceCreateResponse:
+            type: object
+            properties: {}
+        api.go_web.v1.SpaceData:
+            type: object
+            properties:
+                id:
+                    type: string
+                space_name:
+                    type: string
+                space_level:
+                    type: string
+                max_size:
+                    type: string
+                max_count:
+                    type: string
+                total_size:
+                    type: string
+                total_count:
+                    type: string
+                user_id:
+                    type: string
+                created_at:
+                    type: string
+                edit_at:
+                    type: string
+                updated_at:
+                    type: string
+                space_type:
+                    type: integer
+                    format: int32
+        api.go_web.v1.SpaceDeleteResponse:
+            type: object
+            properties: {}
+        api.go_web.v1.SpaceEditRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                space_name:
+                    type: string
+                space_level:
+                    type: string
+        api.go_web.v1.SpaceEditResponse:
+            type: object
+            properties: {}
+        api.go_web.v1.SpaceLeverData:
+            type: object
+            properties:
+                text:
+                    type: string
+                value:
+                    type: string
+                max_count:
+                    type: string
+                max_size:
+                    type: string
+        api.go_web.v1.SpaceLeverListResponse:
+            type: object
+            properties:
+                records:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/api.go_web.v1.SpaceLeverData'
+        api.go_web.v1.SpaceListWithUserRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                space_name:
+                    type: string
+                space_level:
+                    type: string
+                user_id:
+                    type: string
+                page:
+                    type: integer
+                    format: int32
+                size:
+                    type: integer
+                    format: int32
+        api.go_web.v1.SpaceListWithUserResponse:
+            type: object
+            properties:
+                records:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/api.go_web.v1.SpaceAndUserResponse'
+                total:
+                    type: integer
+                    format: int32
+        api.go_web.v1.SpaceUpdateRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                space_name:
+                    type: string
+                space_level:
+                    type: string
+                max_size:
+                    type: string
+                max_count:
+                    type: string
+                space_type:
+                    type: integer
+                    format: int32
+        api.go_web.v1.SpaceUpdateResponse:
+            type: object
+            properties: {}
+        api.go_web.v1.SpaceUserAndSysUser:
+            type: object
+            properties:
+                space_user:
+                    $ref: '#/components/schemas/api.go_web.v1.SpaceUserData'
+                sys_user:
+                    $ref: '#/components/schemas/api.go_web.v1.UserData'
+        api.go_web.v1.SpaceUserCreateRequest:
+            type: object
+            properties:
+                space_id:
+                    type: string
+                space_role:
+                    type: string
+                user_id:
+                    type: string
+        api.go_web.v1.SpaceUserCreateResponse:
+            type: object
+            properties: {}
+        api.go_web.v1.SpaceUserData:
+            type: object
+            properties:
+                id:
+                    type: string
+                space_id:
+                    type: string
+                user_id:
+                    type: string
+                space_role:
+                    type: string
+                created_at:
+                    type: string
+                edit_at:
+                    type: string
+        api.go_web.v1.SpaceUserDeleteResponse:
+            type: object
+            properties: {}
+        api.go_web.v1.SpaceUserDeleteUserRequest:
+            type: object
+            properties:
+                space_id:
+                    type: string
+                user_id:
+                    type: string
+        api.go_web.v1.SpaceUserDeleteUserResponse:
+            type: object
+            properties: {}
+        api.go_web.v1.SpaceUserEditRequest:
+            type: object
+            properties:
+                space_id:
+                    type: string
+                space_role:
+                    type: string
+                user_id:
+                    type: string
+        api.go_web.v1.SpaceUserEditResponse:
+            type: object
+            properties: {}
+        api.go_web.v1.SpaceUserFindByIdResponse:
+            type: object
+            properties:
+                data:
+                    $ref: '#/components/schemas/api.go_web.v1.SpaceData'
+        api.go_web.v1.SpaceUserFindByUserIdRequest:
+            type: object
+            properties:
+                space_type:
+                    type: integer
+                    format: int32
+        api.go_web.v1.SpaceUserFindByUserIdResponse:
+            type: object
+            properties:
+                data:
+                    $ref: '#/components/schemas/api.go_web.v1.SpaceData'
+        api.go_web.v1.SpaceUserListData:
+            type: object
+            properties:
+                space_id:
+                    type: string
+                space_role:
+                    type: string
+                space_name:
+                    type: string
+        api.go_web.v1.SpaceUserListRequest:
+            type: object
+            properties: {}
+        api.go_web.v1.SpaceUserListResponse:
+            type: object
+            properties:
+                space_user:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/api.go_web.v1.SpaceUserListData'
+        api.go_web.v1.SpaceUserQueryRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                space_id:
+                    type: string
+                space_role:
+                    type: string
+                user_id:
+                    type: string
+        api.go_web.v1.SpaceUserQueryResponse:
+            type: object
+            properties:
+                record:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/api.go_web.v1.SpaceUserAndSysUser'
+        api.go_web.v1.SpaceUserRoleResponse:
+            type: object
+            properties:
+                role:
+                    type: string
+        api.go_web.v1.SysUserDeleteResponse:
+            type: object
+            properties: {}
+        api.go_web.v1.SysUserFindByIdResponse:
+            type: object
+            properties:
+                uid:
+                    type: string
+                username:
+                    type: string
+                nickname:
+                    type: string
+                status:
+                    type: integer
+                    format: int32
+                avatar:
+                    type: string
+                role_id:
+                    type: integer
+                    format: int32
+        api.go_web.v1.SysUserListVO:
+            type: object
+            properties:
+                username:
+                    type: string
+                uid:
+                    type: string
+                nick_name:
+                    type: string
+                status:
+                    type: integer
+                    format: int32
+                create_by:
+                    type: string
+                update_by:
+                    type: string
+                avatar:
+                    type: string
+                update_at:
+                    type: string
+                create_at:
+                    type: string
+                role_id:
+                    type: integer
+                    format: int32
+        api.go_web.v1.SysUserLoginRequest:
+            type: object
+            properties:
+                username:
+                    type: string
+                password:
+                    type: string
+                uuid:
+                    type: string
+                code:
+                    type: string
+        api.go_web.v1.SysUserLoginResponse:
+            type: object
+            properties:
+                token:
+                    type: string
+                uid:
+                    type: string
+                username:
+                    type: string
+                nickname:
+                    type: string
+                status:
+                    type: integer
+                    format: int32
+                expire_at:
+                    type: string
+                avatar:
+                    type: string
+                role_id:
+                    type: integer
+                    format: int32
+        api.go_web.v1.SysUserRegisterRequest:
+            type: object
+            properties:
+                username:
+                    type: string
+                password:
+                    type: string
+                password_again:
+                    type: string
+                uuid:
+                    type: string
+                code:
+                    type: string
+        api.go_web.v1.SysUserRegisterResponse:
+            type: object
+            properties: {}
+        api.go_web.v1.SysUserUpdatePasswordByAdminRequest:
+            type: object
+            properties:
+                username:
+                    type: string
+                password:
+                    type: string
+                uid:
+                    type: string
+        api.go_web.v1.SysUserUpdatePasswordByAdminResponse:
+            type: object
+            properties: {}
+        api.go_web.v1.SysUserUpdatePasswordRequest:
+            type: object
+            properties:
+                username:
+                    type: string
+                password:
+                    type: string
+                old_password:
+                    type: string
+        api.go_web.v1.SysUserUpdatePasswordResponse:
+            type: object
+            properties: {}
+        api.go_web.v1.SysUserUpdateRequest:
+            type: object
+            properties:
+                username:
+                    type: string
+                avatar:
+                    type: string
+                nickname:
+                    type: string
+                uid:
+                    type: string
+        api.go_web.v1.SysUserUpdateResponse:
+            type: object
+            properties: {}
+        api.go_web.v1.UpdateRolesRequest:
+            type: object
+            properties:
+                role_name:
+                    type: string
+                role_key:
+                    type: string
+                remark:
+                    type: string
+                rid:
+                    type: string
+                status:
+                    type: integer
+                    format: int32
+                parent_id:
+                    type: string
+        api.go_web.v1.UpdateRolesResponse:
+            type: object
+            properties: {}
+        api.go_web.v1.UploadPictureByUrlRequest:
+            type: object
+            properties:
+                url:
+                    type: string
+                space_id:
+                    type: string
+        api.go_web.v1.UploadPictureByUrlResponse:
+            type: object
+            properties:
+                id:
+                    type: string
+                pid:
+                    type: string
+                url:
+                    type: string
+                pic_name:
+                    type: string
+                introduction:
+                    type: string
+                category:
+                    type: string
+                tags:
+                    type: array
+                    items:
+                        type: string
+                pic_size:
+                    type: string
+                pic_width:
+                    type: string
+                pic_height:
+                    type: string
+                pic_scale:
+                    type: string
+                pic_format:
+                    type: string
+                user_id:
+                    type: string
+                created_at:
+                    type: string
+                edit_at:
+                    type: string
+                updated_at:
+                    type: string
+                webp:
+                    type: string
+                thumbnail_url:
+                    type: string
+        api.go_web.v1.UserData:
+            type: object
+            properties:
+                uid:
+                    type: string
+                nickname:
+                    type: string
+                phone:
+                    type: string
+                role_id:
+                    type: integer
+                    format: int32
+                avatar:
+                    type: string
+                sex:
+                    type: string
+                email:
+                    type: string
+                create_by:
+                    type: string
+                update_by:
+                    type: string
+                remark:
+                    type: string
+                status:
+                    type: integer
+                    format: int32
+                username:
+                    type: string
+                password:
+                    type: string
+                create_time:
+                    type: string
+                    format: date-time
+                update_time:
+                    type: string
+                    format: date-time
+        api.go_web.v1.VerifyCaptchaRequest:
+            type: object
+            properties:
+                uuid:
+                    type: string
+                img:
+                    type: string
+        api.go_web.v1.VerifyCaptchaResponse:
+            type: object
+            properties: {}
+tags:
+    - name: AnalyzeService
+    - name: ApisService
+    - name: CaptchaService
+    - name: FileLoadService
+      description: 上传文件
+    - name: PictureService
+      description: 图片路由
+    - name: RolesService
+      description: 角色管理
+    - name: SnowflakeService
+      description: 幂等性
+    - name: SpaceService
+    - name: SpaceUserService
+      description: 团队空间服务
+    - name: SysUserService

@@ -1,0 +1,146 @@
+syntax = "proto3";
+
+package api.go_web.v1;
+option go_package = "internal/pkg/conf";
+import "google/protobuf/duration.proto";
+
+message Bootstrap {
+    Server server = 1;
+    Prome prome = 2;
+    Data data = 3;
+    ElasticSearch elasticSearch = 4;
+    Auth auth = 5;
+    Casbin casbin = 6;
+    Oss oss = 7;
+    Ai ai = 8;
+    Trace trace = 9;
+}
+
+enum Env
+{
+    dev = 0; // 开发环境
+    test = 1; // 测试环境
+    pro = 2; // 正式环境
+}
+
+enum GormLogLevel {
+    warn = 0;
+    info = 1;
+    silent = 2;
+    error =3;
+}
+
+message Server {
+    message HTTP {
+        string network = 1;
+        string addr = 2;
+        google.protobuf.Duration read_timeout = 3;
+        google.protobuf.Duration write_timeout = 4;
+    }
+    message GRPC {
+        string network = 1;
+        string addr = 2;
+        int64 write_buffer_size = 3;
+        int64 read_buffer_size = 4;
+        int64 max_send_msg_size = 5;
+        int64 max_recv_msg_size = 6;
+        int64 max_concurrent_streams = 7;
+        google.protobuf.Duration timeout = 8;
+    }
+    HTTP http = 1;
+    GRPC grpc = 2;
+    Env  env = 3;
+}
+
+message Prome {
+    string host = 1;
+}
+
+
+
+message Data {
+    message Database {
+        string driver = 1;
+        string source = 2;
+        int64 maxIdleConns = 3;
+        int64 maxOpenConns = 4;
+        GormLogLevel logLevel = 5;
+    }
+    message Redis {
+        string addr = 1;
+        string username = 2;
+        string password = 3;
+        int64 db = 4;
+        int64 min_idle_conn = 5;
+        int64 pool_size = 6;
+        int64 max_retries = 7;
+        google.protobuf.Duration write_timeout = 8;
+        google.protobuf.Duration read_timeout = 9;
+        google.protobuf.Duration timeout = 10;
+    }
+    message Kafka {
+      repeated  string addrs = 1;
+    }
+    Database database = 1;
+    Redis redis = 2;
+    Kafka kafka = 3;
+}
+message ElasticSearch {
+    repeated string host = 1;
+    string username = 2;
+    string password = 3;
+    int64 bulk_action_num = 4;
+    int64 bulk_action_size = 5;
+    int64 bulk_workers_num = 6;
+}
+
+
+message Auth {
+    message Admin{
+        string admin_secret_key = 1;
+        google.protobuf.Duration admin_ttl = 2;
+        string admin_token_name = 3;
+    }
+    message User{
+        string user_secret_key = 1;
+        google.protobuf.Duration user_ttl = 2;
+        string user_token_name = 3;
+    }
+    Admin admin = 1;
+    User user = 2;
+    string captcha_type = 3;
+}
+
+message Casbin {
+    string path = 1;
+}
+
+message Oss {
+    message Alibaba {
+        string endpoint = 1;
+        string access_key_id = 2;
+        string access_key_secret = 3;
+        string bucket_name = 4;
+    }
+    message Tencent {
+        string access_key_id = 1;
+        string access_key_secret = 2;
+        string region = 3;
+        string bucket = 4;
+        string cos_host = 5;
+    }
+    Alibaba alibaba  = 1;
+    Tencent tencent =2;
+    int64 filesize=3;
+    repeated string filetype=4;
+}
+
+message Trace {
+    string endpoint = 1;
+}
+
+
+message Ai {
+    string zp_key = 1;
+    string ali_key = 2;
+}

@@ -1,0 +1,153 @@
+syntax = "proto3";
+
+package api.go_web.v1;
+
+option go_package = "api/go_web/v1;v1";
+
+import "google/api/annotations.proto";
+import "base.proto";
+import "buf/validate/validate.proto";
+
+// 团队空间服务
+service SpaceUserService {
+  // 团队空间成员(添加)创建
+  rpc SpaceUserCreate(SpaceUserCreateRequest) returns (SpaceUserCreateResponse) {
+    option (google.api.http) = {
+      post: "/v1/space-users"
+      body: "*"
+    };
+  }
+  // 团队空间成员编辑
+  rpc SpaceUserEdit(SpaceUserEditRequest) returns (SpaceUserEditResponse) {
+    option (google.api.http) = {
+      post: "/v1/space-users/edit"
+      body: "*"
+    };
+  }
+  // 团队空间成员搜索
+  rpc SpaceUserQuery(SpaceUserQueryRequest) returns (SpaceUserQueryResponse) {
+    option (google.api.http) = {
+      put: "/v1/space-users"
+      body: "*"
+    };
+  }
+  // 团队空间删除
+  rpc SpaceUserDelete(SpaceUserDeleteRequest) returns (SpaceUserDeleteResponse) {
+    option (google.api.http) = {
+      delete: "/v1/space-users/{id}"
+    };
+  }
+  // 团队成员删除
+  rpc SpaceUserDeleteUser(SpaceUserDeleteUserRequest) returns (SpaceUserDeleteUserResponse) {
+    option (google.api.http) = {
+      put: "/v1/space-users/remove"
+      body: "*"
+    };
+  }
+  // 获取团队空间成员个人权限(当前登录用户使用)
+  rpc SpaceUserRole(SpaceUserRoleRequest) returns (SpaceUserRoleResponse) {
+    option (google.api.http) = {
+      get: "/v1/space-users/{space_id}"
+    };
+  }
+  // 获取我加入的团队列表
+  rpc SpaceUserList(SpaceUserListRequest) returns (SpaceUserListResponse) {
+    option (google.api.http) = {
+      post: "/v1/space-users/list"
+      body: "*"
+    };
+  }
+}
+message SpaceUserCreateRequest {
+  string space_id = 1[json_name = "spaceId",
+    (buf.validate.field).cel = {// cel校验规则
+      id: "space_id.length" // 唯一ID
+      message: "空间异常" // 校验失败的错误信息
+      expression: "this.size() >= 1 && this.size() <= 30" // cel表达式 校验条件
+    },
+    (buf.validate.field).string.min_len = 1, (buf.validate.field).string.max_len = 30];
+  string space_role = 2[json_name = "spaceRole"];
+  string user_id = 3[json_name = "userId",
+    (buf.validate.field).cel = {// cel校验规则
+      id: "user_id.length" // 唯一ID
+      message: "邀请用户存在异常" // 校验失败的错误信息
+      expression: "this.size() >= 1 && this.size() <= 30" // cel表达式 校验条件
+    },
+    (buf.validate.field).string.min_len = 1, (buf.validate.field).string.max_len = 30];
+}
+
+message SpaceUserCreateResponse {
+}
+
+message SpaceUserEditRequest {
+  string space_id = 1[json_name = "spaceId"];
+  string space_role = 2[json_name = "spaceRole"];
+  string user_id = 3[json_name = "userId"];
+}
+
+message SpaceUserEditResponse {
+}
+
+message SpaceUserQueryRequest {
+  string id = 1[json_name = "id"];
+  string space_id = 2[json_name = "spaceId"];
+  string space_role = 3[json_name = "spaceRole"];
+  string user_id = 4[json_name = "userId"];
+}
+
+message SpaceUserQueryResponse {
+  repeated SpaceUserAndSysUser record = 1[json_name = "record"];
+}
+
+message SpaceUserAndSysUser{
+  SpaceUserData space_user = 1[json_name = "spaceUser"];
+  UserData sys_user = 2[json_name = "sysUser"];
+}
+
+// 用于数据库映射
+message SpaceUserAndSysUserScan {
+  int64  id = 1;
+  int64  space_id = 2;
+  int64  user_id = 3;
+  string space_role = 4;
+  string created_at = 5;
+  string edit_at = 6;
+  int64 uid = 7;
+  string username =8;
+  string avatar = 9;
+}
+
+message SpaceUserDeleteRequest{
+  string  id = 1;
+}
+
+message SpaceUserDeleteResponse {
+}
+message SpaceUserDeleteUserRequest{
+  string  space_id = 1[json_name = "spaceId"];
+  string  user_id = 2[json_name = "userId"];
+}
+
+message SpaceUserDeleteUserResponse {
+}
+
+message SpaceUserRoleRequest{
+  string  space_id = 1[json_name = "spaceId"];
+}
+
+message SpaceUserRoleResponse {
+  string role = 1;
+}
+
+message SpaceUserListRequest{
+}
+
+message SpaceUserListData {
+  string  space_id = 2[json_name = "spaceId"];
+  string  space_role = 3[json_name = "spaceRole"];
+  string  space_name = 4[json_name = "spaceName"];
+}
+
+message SpaceUserListResponse {
+   repeated SpaceUserListData space_user = 1[json_name = "record"];
+}

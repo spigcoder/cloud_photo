@@ -1,0 +1,97 @@
+syntax = "proto3";
+
+
+package api.go_web.v1;
+
+option go_package = "api/go_web/v1;v1";
+
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+import "base.proto";
+// 上传文件
+service FileLoadService{
+//   上传文件
+  rpc FileLoad (FileLoadRequest) returns (FileLoadResponse)
+  {
+//    option (google.api.http) = {
+//      post: "/v1/file/upload"
+//      body: "*"
+//    };
+  };
+  // 下载文件
+  rpc DownLoad (DownLoadRequest) returns (DownLoadResponse){
+    option (google.api.http) = {
+      post: "/v1/file/down"
+      body: "*"
+    };
+  };
+  // 通过url下载第三方文件
+  rpc UploadPictureByUrl (UploadPictureByUrlRequest) returns (UploadPictureByUrlResponse){
+    option (google.api.http) = {
+      post: "/v1/file/url"
+      body: "*"
+    };
+  };
+}
+
+message FileLoadRequest {
+}
+message FileLoadResponse {
+  string url = 1;
+}
+message DownLoadRequest {
+  string key = 1[json_name="key"];
+}
+
+message DownLoadResponse {
+  bytes bytes = 1[json_name="bytes"];
+}
+message FileLoadPictureAndParseRequest {
+  string pid = 1;
+}
+message FileLoadPictureAndParseResponse {
+  string id = 1;
+  string pid = 2;
+  string url = 3;
+  string pic_name = 4[json_name = "picName"];
+  string introduction = 5;
+  string category = 6;
+ repeated string tags = 7;
+  int64 pic_size = 8[json_name = "picSize"];
+  int64 pic_width = 9[json_name = "picWidth"];
+  int64 pic_height = 10[json_name = "picHeight"];
+  int64 pic_scale = 11[json_name = "picScale"];
+  string pic_format = 12[json_name = "picFormat"];
+  string user_id = 13[json_name = "userId"];
+  string created_at = 14[json_name = "createdAt"];
+  string edit_at = 15[json_name = "editAt"];
+  string updated_at = 16[json_name = "updatedAt"];
+  string webp = 17;
+  string thumbnail_url = 18[json_name = "thumbnailUrl"];
+}
+message UploadPictureByUrlRequest {
+  string url = 1;
+  string space_id = 2[json_name = "spaceId"];
+}
+
+message UploadPictureByUrlResponse {
+  string id = 1;
+  string pid = 2;
+  string url = 3;
+  string pic_name = 4[json_name = "picName"];
+  string introduction = 5;
+  string category = 6;
+  repeated string tags = 7;
+  int64 pic_size = 8[json_name = "picSize"];
+  int64 pic_width = 9[json_name = "picWidth"];
+  int64 pic_height = 10[json_name = "picHeight"];
+  int64 pic_scale = 11[json_name = "picScale"];
+  string pic_format = 12[json_name = "picFormat"];
+  string user_id = 13[json_name = "userId"];
+  string created_at = 14[json_name = "createdAt"];
+  string edit_at = 15[json_name = "editAt"];
+  string updated_at = 16[json_name = "updatedAt"];
+  string webp = 17;
+  string thumbnail_url = 18[json_name = "thumbnailUrl"];
+}
+

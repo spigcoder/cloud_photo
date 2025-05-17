@@ -1,0 +1,54 @@
+syntax = "proto3";
+
+package api.go_web.v1;
+
+option go_package = "api/go_web/v1;v1";
+
+import "google/api/annotations.proto";
+import "base.proto";
+
+service ApisService {
+  // 刷新所有接口内容
+  rpc RefreshApis (RefreshApisRequest) returns (RefreshApisResponse) {
+    option (google.api.http) = {
+      get: "/v1/api"
+    };
+  }
+  // 分页获取接口列表
+  rpc ListApis (ListApisRequest) returns (ListApisResponse) {
+    option (google.api.http) = {
+      post: "/v1/apis",
+      body: "*"
+    };
+  }
+  // 获取接口分组
+  rpc ApisGroups (ApisGroupsRequest) returns (ApisGroupsResponse) {
+    option (google.api.http) = {
+      get: "/v1/apis/group",
+    };
+  }
+}
+
+message RefreshApisRequest {
+}
+
+message RefreshApisResponse {
+}
+
+message ListApisRequest{
+  string api_group = 1[json_name = "apiGroup"];
+  int32 page = 2[json_name = "page"];
+  int32 size = 3[json_name = "size"];
+}
+
+message ListApisResponse{
+repeated ApisData records = 1;
+int32  total = 2;
+}
+
+message ApisGroupsRequest{
+}
+
+message ApisGroupsResponse{
+ repeated string api_group = 1[json_name = "apiGroups"];
+}

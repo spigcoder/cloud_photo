@@ -1,0 +1,25 @@
+syntax = "proto3";
+
+
+package api.go_web.v1;
+
+option go_package = "api/go_web/v1;v1";
+
+import "google/api/annotations.proto";
+import "buf/validate/validate.proto";
+
+// 幂等性
+service SnowflakeService{
+  // 获取id
+  rpc CreateId (CreateIdRequest) returns (CreateIdResponse){
+    option (google.api.http) = {
+      get: "/v1/id"
+    };
+  };
+}
+
+message CreateIdRequest {
+}
+message CreateIdResponse {
+  string id = 1;
+}

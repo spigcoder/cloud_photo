@@ -1,0 +1,132 @@
+syntax = "proto3";
+
+package api.go_web.v1;
+option go_package = "api/go_web/v1;v1";
+
+import "google/api/annotations.proto";
+import "buf/validate/validate.proto";
+import "google/protobuf/timestamp.proto";
+message ApiBase {
+  string path = 1;
+  string method = 2;
+}
+
+message RoleData {
+  string rid = 1;
+  string role_name = 2[json_name = "roleName"];
+  int32 status = 3;
+  string role_key = 4[json_name = "roleKey"];
+  string create_by = 5[json_name = "createBy"];
+  string update_by = 6[json_name = "updateBy"];
+  string remark = 7;
+  google.protobuf.Timestamp create_at = 8[json_name = "updateAt"];
+  google.protobuf.Timestamp update_at = 9[json_name = "createAt"];
+  string parent_id = 10[json_name = "parentId"];
+}
+
+message UserData {
+  string uid = 1;
+  string nickname = 3;
+  string phone = 4;
+  int32 role_id = 5;
+  string avatar = 7;
+  int64 sex = 8;
+  string email = 9;
+  string create_by = 14;
+  string update_by = 15;
+  string remark = 16;
+  int32 status = 17;
+  string username = 18;
+  string password = 19;
+  google.protobuf.Timestamp create_time = 22;
+  google.protobuf.Timestamp update_time = 23;
+}
+
+//敏感词信息
+message SensitiveInfo{
+  string id = 1;
+  string word = 2;
+  int32 status = 3;
+  google.protobuf.Timestamp created_at = 4;
+}
+
+message PictureData {
+  string id = 1;
+  string pid = 2;
+  string url = 3;
+  string webp = 21;
+  string thumbnail_url = 22[json_name = "thumbnailUrl"];
+  string pic_name = 4[json_name = "picName"];
+  string introduction = 5;
+  string category = 6;
+  repeated string tags = 7;
+  int64 pic_size = 8[json_name = "picSize"];
+  int64 pic_width = 9[json_name = "picWidth"];
+  int64 pic_height = 10[json_name = "picHeight"];
+  int64 pic_scale = 11[json_name = "picScale"];
+  string pic_format = 12[json_name = "picFormat"];
+  string user_id = 13[json_name = "userId"];
+  google.protobuf.Timestamp created_at = 14[json_name = "createdAt"];
+  google.protobuf.Timestamp edit_at = 15[json_name = "editAt"];
+  google.protobuf.Timestamp updated_at = 16[json_name = "updatedAt"];
+  string reviewer_id = 17[json_name = "reviewerId"];
+  string review_message = 18[json_name = "reviewMessage"];
+  int32 review_status = 19[json_name = "reviewStatus"];
+  google.protobuf.Timestamp review_at = 20[json_name = "reviewAt"];
+  string space_id = 23[json_name = "spaceId"];
+  string ave = 24[json_name = "ave"];
+}
+
+message PictureInfo {
+  string url = 1;
+  string webp = 8;
+  string thumbnail_url = 9[json_name = "thumbnailUrl"];
+  string pic_name = 2[json_name = "picName"];
+  int64 pic_size = 3[json_name = "picSize"];
+  int64 pic_width = 4[json_name = "picWidth"];
+  int64 pic_height = 5[json_name = "picHeight"];
+  double pic_scale = 6[json_name = "picScale"];
+  string pic_format = 7[json_name = "picFormat"];
+  int64 space_id = 10[json_name = "spaceId"];
+}
+
+message ApisData {
+  string id = 1;
+  string path = 2;
+  string description = 3;
+  string api_group = 4[json_name = "apiGroup"];
+  string method = 5;
+  string created_at = 6[json_name = "createdAt"];
+  string updated_at = 7[json_name = "updatedAt"];
+}
+
+message CasbinData{
+ string  id = 1;
+ string  ptype = 2;
+ string  v0 = 3;
+ string  v1 = 4;
+ string  v2 = 5;
+}
+
+message SpaceData{
+  string  id = 1;
+  string  space_name = 2[json_name = "spaceName"];
+  int64  space_level = 3[json_name = "spaceLever"];
+  int64  max_size = 4[json_name = "maxSize"];
+  int64  max_count = 5[json_name = "maxCount"];
+  int64  total_size = 6[json_name = "totalSize"];
+  int64  total_count = 7[json_name = "totalCount"];
+  string  user_id = 8[json_name = "userId"];
+  string  created_at = 9[json_name = "createdAt"];
+  string  edit_at = 10[json_name = "editAt"];
+  string  updated_at = 11[json_name = "updatedAt"];
+  int32  space_type = 12[json_name = "spaceType"];
+}
+message SpaceUserData{
+  string  id = 1;
+  string  space_id = 2[json_name = "spaceId"];
+  string  user_id = 3[json_name = "userId"];
+  string  space_role = 4[json_name = "spaceRole"];
+  string  created_at = 5[json_name = "createdAt"];
+  string  edit_at = 6[json_name = "editAt"];
+}

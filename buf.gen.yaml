@@ -1,0 +1,50 @@
+version: v2
+managed:
+  enabled: true
+#  override: #  强制使用以下定义的配置而不是proto文件原配置
+#    - file_option: go_package_prefix
+#      value: api/go_web/v1
+#  inputs:
+#    - directory: api/go_web/v1
+#  disable:
+#    - file_option: go_package_prefix
+#      module: google/api/annotations.proto
+plugins:
+  - local: protoc-gen-openapi # swagger
+    out: api/go_web/v1
+    opt:
+      - naming=proto # 指定文件类型
+      - depth=3 # 限制递归解析嵌套消息的深度
+      - default_response=false # 自动添加默认错误响应
+      - enum_type=string # 控制枚举值的 OpenAPI 表示形式
+      - output_mode=source_relative # 输出为每个proto一个文件 与下方冲突
+      - output_mode=merge # 将所有grpc的swagger文档合并到一个中
+      - fq_schema_naming=true # Schema 命名风格
+      - title=Go Web API # 指定生成的yaml文件的title
+#  - local: protoc-gen-go # go 不用添加 lang=go
+#    out: api/go_web/v1
+#    opt:
+#      - paths=source_relative
+  - local: protoc-gen-go-grpc # grpc  不用添加 lang=go
+    out: api/go_web/v1
+    opt:
+      - paths=source_relative
+  - local: protoc-gen-go-http # http 能生成具体文件的插件一定要指定 lang=go语言
+    out: api/go_web/v1
+    opt:
+      - paths=source_relative
+  - local: protoc-gen-go-errors # 错误 不用添加 lang=go
+    out: api/go_web/v1
+    opt:
+      - paths=source_relative
+  - remote: buf.build/protocolbuffers/go # 已经取代下方字段校验
+#  - local: protoc-gen-validate # 已经取代下方字段校验
+    out: api/go_web/v1
+    opt: paths=source_relative
+#  - local: protoc-gen-validate # 字段校验
+#    out: api/go_web/v1
+#    opt:
+#      - paths=source_relative
+#      - lang=go
+inputs:
+  - directory: api/go_web/v1

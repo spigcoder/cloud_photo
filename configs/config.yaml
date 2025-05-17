@@ -1,0 +1,106 @@
+# 项目基础属性 本文档中所有时间单位统一为ns
+server:
+  env: "dev"
+  http:
+    network: "tcp"
+    addr: 127.0.0.1:8101 # 不设置请改为0
+    read_timeout: 20000s # 时间单位 配置文件时间单位统一使用  Protobuf Duration 以秒为单位
+    write_timeout: 10000s # 时间单位 3600s = 1h
+  grpc:
+    network: "tcp"
+    addr: 127.0.0.1:8102 #端口号 一定要要加 ':'
+    write_buffer_size: 1024 # kb
+    read_buffer_size: 1024 # kb
+    max_send_msg_size: 10000 # 最大消息发送量
+    max_recv_msg_size: 10000 # 最大消息接收量
+    max_concurrent_streams: 100000 #最大当前连接流
+    timeout: 200s # ping超时
+
+
+prome:
+  host: http://127.0.0.1:9091
+
+
+data:
+  #数据库
+  database:
+    driver: mysql
+    source: user:password@tcp(127.0.0.1:3306)/c_picture?charset=utf8mb4&parseTime=True&loc=Local
+    max_open_conn: 10
+    max_idle_conn: 20
+    logLevel: 'info'
+  # Redis 配置
+  redis:
+    addr: 127.0.0.1:6379
+    username:
+    password: "xxx" # 必须加双引号
+    db: 0
+    min_idle_conn: 5000
+    pool_size: 100
+    max_retries: 3
+    timeout: 5000s
+    write_timeout: 0.2s
+    read_timeout: 0.2s
+  kafka:
+    addrs:
+
+# ES
+elasticsearch:
+  host:
+    - https://127.0.0.1:9200
+  user: xxx
+  password: xxx
+  bulk_action_num: 1000
+  bulk_action_size: 20480 # db
+  bulk_workers_num: 10
+
+auth:
+  admin:
+    # 设置jwt签名加密时使用的秘钥
+    admin_secret_key: xxx
+    # 设置jwt过期时间
+    admin_ttl: 259200s
+    # 设置前端传递过来的令牌名称
+    admin_token_name: xxx
+  user:
+    # 用户端生成jwt令牌，属性类手动配置
+    user_secret_key: xxx
+    user_ttl: 259200s
+    user_token_name: xxx
+  # 验证码类型
+  captcha_type: math
+
+# casbin配置文件位置
+casbin:
+  path: ../../configs/authz/casbin_model.conf
+
+
+# 对象存储
+oss:
+  alibaba:
+    endpoint: xxx
+    access_key_id: xxx
+    access_key_secret: xxx
+    bucket_name: xxx
+  tencent:
+    access_key_id: xxx
+    access_key_secret: xxx
+    region: xxx
+    bucket: xxx
+    cos_host: xxx
+  filesize: 2 # 单位 mb
+  filetype:
+    - jpeg
+    - jpg
+    - svg
+    - png
+    - webp
+
+# AI api key
+ai:
+  zp_key: xxx
+  ali_key: xxx
+# 链路追踪
+trace:
+  endpoint: http://127.0.0.1:14268/api/traces
+

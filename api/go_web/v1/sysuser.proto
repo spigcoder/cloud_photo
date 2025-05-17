@@ -1,0 +1,322 @@
+syntax = "proto3";
+
+package api.go_web.v1;
+
+option go_package = "api/go_web/v1;v1";
+
+//option java_multiple_files = true;
+//option java_package = "api/go_web/v1;v1";
+
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/any.proto";
+import "google/api/annotations.proto";
+import "buf/validate/validate.proto";
+import "base.proto";
+
+
+
+//kratos proto client api/go_web/v1/demo.proto
+
+service SysUserService {
+  // 管理员创建用户
+  rpc CreateSysUser (CreateSysUserRequest) returns (CreateSysUserResponse) {
+    option (google.api.http) = {
+      post: "/v1/user",
+      body:"*"
+    };
+  }
+  // 用户登录
+  rpc SysUserLogin (SysUserLoginRequest) returns (SysUserLoginResponse) {
+    option (google.api.http) = {
+      post: "/v1/user/login",
+      body:"*"
+    };
+  }
+  // 用户修改密码
+  rpc SysUserUpdatePassword (SysUserUpdatePasswordRequest) returns (SysUserUpdatePasswordResponse) {
+    option (google.api.http) = {
+      put: "/v1/user",
+      body:"*"
+    };
+  }
+  // 更新用户密码
+  rpc SysUserUpdatePasswordByAdmin (SysUserUpdatePasswordByAdminRequest) returns (SysUserUpdatePasswordByAdminResponse) {
+    option (google.api.http) = {
+      put: "/v1/user/u",
+      body:"*"
+    };
+  };
+  // 更新用户信息
+  rpc SysUserUpdate (SysUserUpdateRequest) returns (SysUserUpdateResponse) {
+    option (google.api.http) = {
+      post: "/v1/user/save",
+      body:"*"
+    };
+  }
+  // 删除用户
+  rpc SysUserDelete(SysUserDeleteRequest) returns (SysUserDeleteResponse) {
+    option (google.api.http) = {
+      delete: "/v1/user/{uid}",
+    };
+  }
+  // 获取用户列表
+  rpc ListSysUser(ListSysUserRequest) returns (ListSysUserResponse) {
+    option (google.api.http) = {
+      post: "/v1/users",
+      body:"*"
+    };
+  }
+
+  // 更新用户状态
+  rpc ChangeStatus(ChangeStatusRequest) returns (ChangeStatusResponse){
+    option (google.api.http) = {
+      put: "/v1/user/status"
+      body:"*"
+    };
+  };
+  // 用户注册
+  rpc SysUserRegister (SysUserRegisterRequest) returns (SysUserRegisterResponse) {
+    option (google.api.http) = {
+      post: "/v1/user/register",
+      body:"*"
+    };
+  };
+  // 根据id获取用户信息
+  rpc SysUserFindById (SysUserFindByIdRequest) returns (SysUserFindByIdResponse) {
+    option (google.api.http) = {
+      get: "/v1/user/{uid}",
+    };
+  }
+}
+
+message CreateSysUserRequest {
+  string username = 1[json_name = "username",
+    (buf.validate.field).string.min_len=5,
+    (buf.validate.field).string.max_len=18,
+    (buf.validate.field).cel = {
+      id: "username.length"
+      message: "用户名长度不符合"
+      expression: "this.size() > 5 && this.size() <= 18"
+    }];
+  string password = 2[json_name = "password", (buf.validate.field).string.min_len=5,
+    (buf.validate.field).string.max_len=18,
+    (buf.validate.field).cel = {
+      id: "password.length"
+      message: "密码长度不符合"
+      expression: "this.size() > 5 && this.size() <= 18"
+    }];
+  string uuid = 4[json_name = "uuid"];
+  string code = 5[json_name = "code"];
+  string avatar = 6[json_name = "avatar"];
+  string nickname = 7[json_name = "nickname"];
+  string uid = 8[json_name = "uid"];
+}
+
+message CreateSysUserResponse {}
+
+
+message SysUserLoginRequest {
+  string username = 1[json_name = "username",
+    (buf.validate.field).string.min_len=5,
+    (buf.validate.field).string.max_len=18,
+    (buf.validate.field).cel = {
+      id: "username.length"
+      message: "用户名长度不符合"
+      expression: "this.size() > 5 && this.size() <= 18"
+    }];
+  string password = 2[json_name = "password", (buf.validate.field).string.min_len=5,
+    (buf.validate.field).string.max_len=18,
+    (buf.validate.field).cel = {
+      id: "password.length"
+      message: "密码长度不符合"
+      expression: "this.size() > 5 && this.size() <= 18"
+    }];
+  string uuid = 3[json_name = "uuid"];
+  string code = 4[json_name = "code"];
+}
+
+message SysUserLoginResponse {
+  string token = 1[json_name = "token"];
+  string uid = 2[json_name = "uid"];
+  string username = 3[json_name = "username"];
+  string nickname =4[json_name = "nickname"];
+  int32 status = 5[json_name = "status"];
+  int64 expire_at =6 [json_name = "expireAt"];
+  string avatar = 7[json_name = "avatar"];
+  int32 role_id = 8[json_name = "rid"];
+}
+
+
+message SysUserUpdatePasswordRequest{
+  string username = 1[json_name = "username",
+    (buf.validate.field).string.min_len=5,
+    (buf.validate.field).string.max_len=18,
+    (buf.validate.field).cel = {
+      id: "username.length"
+      message: "用户名长度不符合"
+      expression: "this.size() > 5 && this.size() <= 18"
+    }];
+  string password = 2[json_name = "password", (buf.validate.field).string.min_len=5,
+    (buf.validate.field).string.max_len=18,
+    (buf.validate.field).cel = {
+      id: "password.length"
+      message: "密码长度不符合"
+      expression: "this.size() > 5 && this.size() <= 18"
+    }];
+  string old_password = 3[json_name = "oldPassword", (buf.validate.field).string.min_len=5,(buf.validate.field).string.max_len=18];
+}
+
+message SysUserUpdatePasswordResponse{
+}
+
+message SysUserUpdatePasswordByAdminRequest{
+  string username = 1[json_name = "username",
+    (buf.validate.field).string.min_len=5,
+    (buf.validate.field).string.max_len=18,
+    (buf.validate.field).cel = {
+      id: "username.length"
+      message: "用户名长度不符合"
+      expression: "this.size() > 5 && this.size() <= 18"
+    }];
+  string password = 2[json_name = "password", (buf.validate.field).string.min_len=5,
+    (buf.validate.field).string.max_len=18,
+    (buf.validate.field).cel = {
+      id: "password.length"
+      message: "密码长度不符合"
+      expression: "this.size() > 5 && this.size() <= 18"
+    }];
+  string uid = 3[json_name = "uid"];
+}
+
+message SysUserUpdatePasswordByAdminResponse{
+}
+message SysUserUpdateRequest{
+  string username = 1[json_name = "username",
+    (buf.validate.field).string.min_len=5,
+    (buf.validate.field).string.max_len=18,
+    (buf.validate.field).cel = {
+      id: "username.length"
+      message: "用户名长度不符合"
+      expression: "this.size() > 5 && this.size() <= 18"
+    }];
+  string avatar = 2[json_name = "avatar"];
+  string nickname = 3[json_name = "nickname"];
+  string uid = 4[json_name = "uid"];
+}
+message SysUserUpdateResponse{
+
+}
+
+message SysUserDeleteRequest{
+  string uid = 1[json_name = "uid"];
+}
+
+message SysUserDeleteResponse{
+}
+
+message ListSysUserRequest{
+  string username = 1[json_name = "username"];
+  string uid = 2[json_name = "uid"];
+  int32 page = 3[json_name = "page"];
+  int32 size = 4[json_name = "size",
+    (buf.validate.field).cel = {
+      id: "size.value"
+      message: "爬我网站呢？"
+      expression: "this >=0 && this <=15"
+    },
+    (buf.validate.field).int32 = {gte: 0, lte: 15}];
+  int32 status = 5[json_name = "status"];
+  int32 role_id = 6[json_name = "rid"];
+}
+
+message ListSysUserResponse{
+  repeated SysUserListVO  sys_user_list_vo = 1[json_name = "records"];
+  int64 total = 2[json_name = "total"];
+}
+
+message SysUserListVO {
+  string username = 1[json_name = "username"];
+  string uid = 2[json_name = "uid"];
+  string nick_name = 3[json_name = "nickname"];
+  int32 status = 4[json_name = "status"];
+  string create_by = 5[json_name = "createBy"];
+  string update_by = 6[json_name = "updateBy"];
+  string avatar = 7[json_name = "avatar"];
+  string update_at = 8[json_name = "updateAt"];
+  string create_at = 9[json_name = "createAt"];
+  int32 role_id = 10[json_name = "roleId"];
+}
+
+message UserKafkaSenderRequest {
+  string key = 1[json_name = "key", (buf.validate.field).string = {min_len:1,max_len:18}];
+  string value = 2[json_name = "value", (buf.validate.field).string = {min_len:1,max_len:18}];
+}
+
+message UserKafkaSenderResponse {
+}
+
+message UserKafkaReceiverRequest {
+  string topic = 1[json_name = "topic", (buf.validate.field).string.min_len=5,(buf.validate.field).string.max_len=18];
+}
+
+message UserKafkaReceiverResponse {
+  string key = 1[json_name = "key", (buf.validate.field).string.min_len=5,(buf.validate.field).string.max_len=18];
+  string value = 2[json_name = "value", (buf.validate.field).string.min_len=5,(buf.validate.field).string.max_len=18];
+}
+
+message ChangeStatusRequest{
+  string user_id = 1[json_name = "uid"];
+  int32 status = 2;
+}
+message ChangeStatusResponse{}
+
+message SysUserRegisterRequest {
+
+  option (buf.validate.message).cel = {
+    id: "string.equal"
+    message: "两次密码不一致"
+    expression:"this.password == this.password_again"
+  };
+
+  string username = 1[json_name = "username",
+    (buf.validate.field).string.min_len=5,
+    (buf.validate.field).string.max_len=18,
+    (buf.validate.field).cel = {
+      id: "username.length"
+      message: "用户名长度不符合"
+      expression: "this.size() > 5 && this.size() <= 18"
+    }];
+  string password = 2[json_name = "password", (buf.validate.field).string.min_len=5,
+    (buf.validate.field).string.max_len=18,
+    (buf.validate.field).cel = {
+      id: "password.length"
+      message: "密码长度不符合"
+      expression: "this.size() > 5 && this.size() <= 18"
+    }];
+  string password_again = 3[json_name = "passwordAgain",
+    (buf.validate.field).string.min_len=5,
+    (buf.validate.field).string.max_len=18,
+    (buf.validate.field).cel = {
+      id: "username.length"
+      message: "密码长度不符合"
+      expression: "this.size() > 5 && this.size() <= 18"
+    }];;
+  string uuid = 4[json_name = "uuid"];
+  string code = 5[json_name = "code"];
+
+}
+
+message SysUserRegisterResponse {}
+
+message SysUserFindByIdRequest {
+  string uid = 1[json_name = "uid"];
+}
+
+message SysUserFindByIdResponse {
+  string uid = 1[json_name = "uid"];
+  string username = 2[json_name = "username"];
+  string nickname =3[json_name = "nickname"];
+  int32 status = 4[json_name = "status"];
+  string avatar = 5[json_name = "avatar"];
+  int32 role_id = 6[json_name = "rid"];
+}

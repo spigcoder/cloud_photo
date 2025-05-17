@@ -1,0 +1,106 @@
+syntax = "proto3";
+
+package api.go_web.v1;
+
+option go_package = "api/go_web/v1;v1";
+
+message ImageOutPainting {
+  string model = 1;
+  Input input = 2;
+  Parameters parameters = 3;
+}
+
+message Input {
+  string image_url = 1;
+}
+
+message Parameters{
+  int32 angle = 1;// 逆时针旋转角度 [0, 359]
+  int32     left_offset = 2;// 在图像左侧添加像素
+  int32 right_offset = 3;// 在图像右侧添加像素
+  int32     top_offset = 4;// 在图像上方添加像素
+  int32 bottom_offset = 5;// 在图像下方添加像素
+  float     x_scale = 6;// 图像居中，在水平方向上按比例扩展图像
+  float y_scale = 7;// 图像居中，在垂直方向上按比例扩展图像
+  string    output_ratio = 8;// 可选值有["","1:1", "3:4", "4:3", "9:16", "16:9"]。默认为""，不设置输出图像的宽高比
+  bool best_quality = 9;// 开启图像最佳质量模式
+  bool   limit_image_size = 10;// 限制模型生成的图像文件大小
+  bool add_watermark = 11;// 是否添加水印
+}
+
+// ImageOutPaintingSuccessResponse 百炼图像生成API 成功响应结构体
+message ImageSuccessTaskResponse  {
+  OutPut    output = 1;
+  string request_id = 2;
+}
+
+// ImageOutPaintingFailResponse 百炼图像生成API 失败响应结构体
+message ImageFailTaskResponse  {
+  string code = 1;
+  string message = 2;
+  string request_id = 3;
+}
+
+message OutPut{
+  string task_status = 1;
+  string task_id = 2;
+}
+message SuccessOutPut{
+  string task_id = 1;
+  string  task_status = 2;
+  string submit_time = 3;
+  string scheduled_time = 4;
+  string end_time = 5;
+  string output_image_url = 6;
+}
+message RunningOutPut{
+  string task_id = 1;
+  string  task_status = 2;
+  TaskMetrics  task_metrics = 3;
+}
+message TaskMetrics {
+  int32 TOTAL = 1;
+  int32 SUCCEEDED = 2;
+  int32 FAILED = 3;
+}
+
+message FailOutPut{
+  string task_id = 1;
+  string  task_status = 2;
+  string submit_time = 3;
+  string scheduled_time = 4;
+  string end_time = 5;
+  string code = 6;
+  string message = 7;
+}
+
+message Usage {
+  int32 image_count = 1;
+}
+
+// ImageOutPaintingFailTaskResponse 百炼图像扩展任务失败响应结构体
+message ImageOutPaintingFailTaskResponse {
+  string request_id = 1;
+  FailOutPut output = 2;
+}
+
+// ImageOutPaintingFailTaskResponse 百炼图像扩展任务执行中响应结构体
+message ImageOutPaintingRunningTaskResponse {
+  string request_id = 1;
+  RunningOutPut output = 2;
+}
+
+// ImageOutPaintingFailTaskResponse 百炼图像扩展任务成功响应结构体
+message ImageOutPaintingSuccessTaskResponse {
+  string request_id = 1;
+  SuccessOutPut output = 2;
+  Usage usage = 3;
+}
+
+message ImageOutPaintingTaskResponse {
+  oneof response {
+    ImageOutPaintingSuccessTaskResponse success = 1;
+    ImageOutPaintingFailTaskResponse fail = 2;
+    ImageOutPaintingRunningTaskResponse running = 3;
+  }
+}

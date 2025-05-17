@@ -1,0 +1,63 @@
+version: "2.2"
+services:
+  mysql:
+    image: mysql
+    container_name: supernova_mysql
+    ports: # 开放的端口
+      - "3306:3306"
+    environment:
+      TZ: Asia/Shanghai
+      MYSQL_ROOT_PASSWORD: 15254320109
+    volumes: # 数据卷挂载 . 代表当前目录
+      - "./mysql/config:/etc/mysql/config.d"
+      - "./mysql/data:/var/lib/mysql"
+      - "./mysql/init:/docker-entrypoint-initdb.d"
+      - "/etc/localtime:/etc/localtime:ro" # 让容器的时钟与宿主机时钟同步，避免时间的问题，ro是read only的意思，就是只读。
+    networks: # 连接到test网络
+      - supernova-net
+  redis: # 为了让人看清究竟有多少参数可以填，此处尽量展示
+    image: redis
+    restart: always
+    container_name: supernova_redis
+    privileged: true
+    environment:
+      TZ: Asia/Shanghai
+      REDIS_PASSWORD: 15254320109
+    ports:
+      - "6379:6379"
+    volumes: # 数据卷挂载 . 代表当前目录 但是记得把配置文件放进去
+      - "./redis/data:/data"
+      - "./redis/config/redis.config:/etc/redis/redis.config"
+      - "./redis/logs:/logs"
+    networks:
+      - supernova-net
+  web_app: 
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: web_app
+    ports:
+      - "8101:8101"
+    volumes:
+      - ./config:/config
+    networks:
+      - supernova-net
+    depends_on: # 依赖 如果此容器有依赖 则会先创建依赖容器 在创建自己
+      - redis
+      - mysql
+  nginx: # 前端项目
+    image: nginx
+    container_name: nginx
+    ports:
+      - "18101:18101"
+    volumes:
+      - "./nginx/nginx.config:/etc/nginx/nginx.config"
+      - "./nginx/html:/usr/share/nginx/html"
+    depends_on:
+      - web_app
+    networks:
+      - supernova-net
+networks: # 创建一个名为community-net网络并使用 类型为
+  supernova-net:
+    driver: bridge
+  # name: test 如果改为这个是已经创建了一个名为test的网络
