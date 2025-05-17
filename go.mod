@@ -40,7 +40,6 @@ require (
 	google.golang.org/genproto/googleapis/api v0.0.0-20250407143221-ac9807e6c755
 	google.golang.org/grpc v1.71.0
 	google.golang.org/protobuf v1.36.6
-	gopkg.in/fatih/set.v0 v0.2.1
 	gorm.io/driver/mysql v1.5.7
 	gorm.io/gen v0.3.26
 	gorm.io/gorm v1.25.12
