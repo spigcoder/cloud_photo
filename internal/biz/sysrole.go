@@ -62,6 +62,12 @@ func (r *SysRoleUseCase) GetRole(ctx context.Context, id int64) (*model.SysRole,
 	return r.repo.FindByID(ctx, id)
 }
 
+// 当用户进行注册的时候会调用这个方法
+func (r *SysRoleUseCase) CreateCasbinRole(ctx context.Context, casbinRole *model.CasbinRule) error {
+	return r.casbinCase.CasbinRoleAddParent(ctx, casbinRole)
+}
+
+// 管理员创造用户
 func (r *SysRoleUseCase) CreateRole(ctx context.Context, role *model.SysRole, apis []*v1.ApiBase) (*model.SysRole, error) {
 	claim, err := authz.MustFromContext(ctx)
 	if err != nil {

@@ -13,6 +13,7 @@ import (
 	"github.com/go-kratos/kratos/v2/log"
 )
 
+// space内容的具体实现
 type SpaceCondition struct {
 	SpaceName  string
 	UserID     int64
@@ -182,6 +183,7 @@ func (s *SpaceUseCase) SpaceCreate(ctx context.Context, req *v1.SpaceCreateReque
 		return err
 	})
 }
+
 func (s *SpaceUseCase) SpaceUpdate(ctx context.Context, space *model.Space) error {
 	spaceOld, err := s.sRepo.FindById(ctx, space.ID)
 	if err != nil {
@@ -313,7 +315,7 @@ func (s *SpaceUseCase) CheckAuthSpace(ctx context.Context, spaceId int64, capaci
 // CheckAuthSpaceAnalyse 校验空间分析权限
 func (s *SpaceUseCase) CheckAuthSpaceAnalyse(ctx context.Context, spaceId int64) error {
 	// 获取当前用户身份信息
-	claim, err := authz.MustFromContext(ctx)
+	claim, err := authz.FromContext(ctx)
 	if err != nil {
 		return err
 	}

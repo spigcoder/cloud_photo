@@ -57,19 +57,10 @@ func (s *SpaceUserUseCase) SpaceUserCreateValid(ctx context.Context, spaceUser *
 		s.log.Errorf("FindSysUserById %s", err)
 		return err
 	}
-	spaces, err := s.space.FindById(ctx, spaceUser.SpaceID)
-	if err != nil {
-		return err
-	}
-	// 是空间管理员自己则无法操作
-	if spaceUser.UserID == spaces.UserID {
-		return constant.ErrSpaceUserNotEdit
-	}
 	// 校验是否是包含此空间成员
 	_, err = s.repo.SpaceUserFind(ctx, &SpaceUserCondition{UserId: spaceUser.UserID, SpaceId: spaceUser.SpaceID})
 	if err != nil && errors.Is(err, gorm.ErrRecordNotFound) {
 	} else {
-		// 用户已存在
 		return constant.ErrSpaceUserHasExist
 	}
 	// 获取当前用户信息
@@ -77,11 +68,29 @@ func (s *SpaceUserUseCase) SpaceUserCreateValid(ctx context.Context, spaceUser *
 	if err != nil {
 		return constant.ErrUserAccountHasException
 	}
+	
+	// 检查当前用户是否是空间创建者
+	space, err := s.space.FindById(ctx, spaceUser.SpaceID)
+	if err != nil {
+		return err
+	}
+	// 如果当前用户是空间创建者，允许创建（这种情况发生在空间创建时添加创建者为管理员）
+	if claims.UserID == space.UserID {
+		return nil
+	}
+	
 	// 获取当前用户在目标空间中的角色
 	find, err := s.repo.SpaceUserFind(ctx, &SpaceUserCondition{
 		UserId:  claims.UserID,
 		SpaceId: spaceUser.SpaceID,
 	})
+	if errors.Is(err, gorm.ErrRecordNotFound) {
+		// 如果当前用户不在空间成员中，且不是空间创建者，则无权限
+		return constant.ErrSpaceRoleNotExist
+	}
+	if err != nil {
+		return err
+	}
 	// 不是管理员无权操作
 	if find.SpaceRole != constant.SpaceRoleAdmin {
 		return constant.ErrSpaceRoleNotExist
@@ -161,7 +170,6 @@ func (s *SpaceUserUseCase) FillSpaceUserRole(ctx context.Context, spaceUser *mod
 }
 
 func (s *SpaceUserUseCase) SpaceUserCreate(ctx context.Context, spaceUser *model.SpaceUser) error {
-
 	err := s.SpaceUserCreateValid(ctx, spaceUser)
 	// 用户无记录则正常
 	if err != nil {

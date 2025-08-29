@@ -20,6 +20,8 @@ import (
 	"github.com/go-kratos/kratos/v2/log"
 )
 
+// 目的是实现以图搜图，首先通过URL调用百度接口
+// 获得对应的图片列表，然后将其数据进行显示
 type apiRepo struct {
 	data *Data
 	log  *log.Helper

@@ -7,6 +7,7 @@ option go_package = "api/go_web/v1;v1";
 import "google/api/annotations.proto";
 import "base.proto";
 
+//
 service AnalyzeService {
   // 空间资源占用分析
   rpc AnalyzeSpaceUsage (AnalyzeSpaceUsageRequest) returns (AnalyzeSpaceUsageResponse) {

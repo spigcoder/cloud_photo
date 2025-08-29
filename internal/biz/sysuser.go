@@ -44,15 +44,17 @@ type SysUserRepo interface {
 }
 
 type SysUserUseCase struct {
-	userRepo SysUserRepo
-	snow     *SnowflakeUseCase
+	userRepo   SysUserRepo
+	snow       *SnowflakeUseCase
+	casbinRole *CasbinRuleUseCase
+	tx         Transaction
 
 	log         *log.Helper
 	severConfig *conf.Server
 }
 
-func NewSysUserRepo(repo SysUserRepo, logger log.Logger, conf *conf.Server, snow *SnowflakeUseCase) *SysUserUseCase {
-	return &SysUserUseCase{userRepo: repo, log: log.NewHelper(logger), severConfig: conf, snow: snow}
+func NewSysUserUseCase(repo SysUserRepo, logger log.Logger, conf *conf.Server, snow *SnowflakeUseCase, casbinRule *CasbinRuleUseCase, tx Transaction) *SysUserUseCase {
+	return &SysUserUseCase{userRepo: repo, log: log.NewHelper(logger), severConfig: conf, snow: snow, casbinRole: casbinRule, tx: tx}
 }
 
 func (uc *SysUserUseCase) CreateSysUser(ctx context.Context, u *model.SysUser) (*model.SysUser, error) {
@@ -87,7 +89,20 @@ func (uc *SysUserUseCase) SysUserRegister(ctx context.Context, u *model.SysUser)
 	//检查账号是否存在
 	user, err := uc.userRepo.FindByUsername(ctx, u.Username)
 	if errors.Is(err, gorm.ErrRecordNotFound) {
-		return uc.userRepo.Create(ctx, u)
+		uc.tx.Transaction(ctx, func(ctx context.Context) error {
+			uc.userRepo.Create(ctx, u)
+			// 注册的时候默认给用户分配用户角色
+			err := uc.casbinRole.CasbinRoleAddParent(ctx, &model.CasbinRule{
+				Ptype: "g",
+				V0:    u.Username,
+				V1:    constant.RoleUser,
+			})
+			if err != nil {
+				return err
+			}
+			return nil
+		})
+		return u, nil
 	} else {
 		return user, constant.ErrUserAccountExisted
 	}

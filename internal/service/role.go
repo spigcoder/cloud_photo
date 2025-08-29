@@ -44,6 +44,7 @@ func (r *RolesService) CreateRoles(ctx context.Context, req *v1.CreateRolesReque
 	}, req.ApiIds)
 	return &v1.CreateRolesResponse{}, err
 }
+
 func (r *RolesService) UpdateRoles(ctx context.Context, req *v1.UpdateRolesRequest) (*v1.UpdateRolesResponse, error) {
 	if err := protovalidate.Validate(req); err != nil {
 		return nil, util.ErrorValidateConvertKratos(err)

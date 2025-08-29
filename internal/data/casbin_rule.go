@@ -33,11 +33,13 @@ func NewCasbinRuleRepo(data *Data, db *gorm.DB, conf *conf.Casbin, logger log.Lo
 		// 如果创建适配器失败，抛出 panic。
 		panic("新建权限适配器失败1:\n" + err.Error())
 	}
+	// filename是获取当前文件的路径，然后通过Join操作，得到配置文件的路径，这样的代码在别人的机器上依然可以运行
 	_, filename, _, _ := runtime.Caller(0)
 	configPath := filepath.Join(filepath.Dir(filename), conf.Path)
 
 	// 创建同步执行器 支持并发的策略执行
 	syncedEnforcer, err := casbin.NewSyncedEnforcer(configPath, adapter)
+	
 	if err != nil {
 		// 如果创建同步执法者失败，抛出 panic。
 		panic("新建权限适配器失败2:\n" + err.Error())

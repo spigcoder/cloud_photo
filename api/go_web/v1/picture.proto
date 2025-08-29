@@ -82,9 +82,15 @@ service PictureService{
     };
   };
   // 分页获取图片 有缓存
-  rpc PictureListCache (PictureListCacheRequest) returns (PictureListCacheResponse){
+  rpc PictureListCache (PictureListRequest) returns (PictureListUsingResponse){
     option (google.api.http) = {
       post: "/v1/picture/cache"
+      body: "*"
+    };
+  };
+  rpc PictureSpaceListCache (PictureListRequest) returns (PictureListUsingResponse){
+    option (google.api.http) = {
+      post: "/v1/picture/space/cache"
       body: "*"
     };
   };
@@ -165,9 +171,9 @@ message PictureListRequest {
     (buf.validate.field).cel = {
       id: "size.value"
       message: "爬我网站呢？"
-      expression: "this >=0 && this <=15"
+      expression: "this >=0 && this <=20"
     },
-    (buf.validate.field).int32 = {gte: 0, lte: 15}];
+    (buf.validate.field).int32 = {gte: 0, lte: 20}];
   string pic_name = 12[json_name = "picName"];
   string introduction = 13;
   int32 review_status = 14[json_name = "reviewStatus"];
@@ -305,14 +311,7 @@ message PictureUploadByBatchRequest {
 message PictureUploadByBatchResponse {
   int32 count = 1;
 }
-message PictureListCacheRequest {
-    PictureListRequest picture_list_request = 1[json_name = "pictureRequest"];
-}
 
-message PictureListCacheResponse {
-  repeated PictureData records = 1[json_name = "records"];
-  int32  total = 2;
-}
 message PictureSearchBySearchRequest {
   string url = 1[json_name = "url"];
 }

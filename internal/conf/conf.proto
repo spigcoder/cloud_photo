@@ -14,6 +14,7 @@ message Bootstrap {
     Oss oss = 7;
     Ai ai = 8;
     Trace trace = 9;
+    ZeroCopy zerocopy = 10;
 }
 
 enum Env
@@ -143,4 +144,17 @@ message Trace {
 message Ai {
     string zp_key = 1;
     string ali_key = 2;
+}
+
+message ZeroCopy {
+    bool enable_zero_copy = 1;     // 启用零拷贝技术
+    bool enable_splice = 2;        // 启用splice系统调用
+    bool enable_sendfile = 3;      // 启用sendfile系统调用
+    int32 buffer_size = 4;         // 缓冲区大小
+    int32 pipe_pool_size = 5;      // 管道池大小
+    int32 max_connections = 6;     // 最大连接数
+    bool tcp_no_delay = 7;         // TCP_NODELAY
+    bool tcp_quick_ack = 8;        // TCP_QUICKACK
+    bool reuse_port = 9;           // SO_REUSEPORT
+    bool kernel_bypass = 10;       // 内核旁路技术
 }

@@ -170,6 +170,7 @@ func (s *SysUserService) SysUserRegister(ctx context.Context, req *v1.SysUserReg
 	if !s.captcha.VerifyCaptchaCode(ctx, &biz.VerifyCode{Id: req.Uuid, CodeValue: req.Code}) {
 		return nil, constant.ErrCaptchaCode
 	}
+	
 	_, err := s.user.SysUserRegister(ctx, &model.SysUser{
 		Username: req.Username,
 		Password: req.Password,

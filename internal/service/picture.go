@@ -16,6 +16,8 @@ import (
 	"github.com/go-kratos/kratos/v2/log"
 )
 
+//对接http和服务端，
+
 type PictureService struct {
 	log *log.Helper
 	v1.UnimplementedPictureServiceServer
@@ -38,6 +40,7 @@ func (p *PictureService) PictureEdit(ctx context.Context, req *v1.PictureEditReq
 	err := p.picture.EditPicture(ctx, req)
 	return &v1.PictureEditResponse{}, err
 }
+
 func (p *PictureService) PictureList(ctx context.Context, req *v1.PictureListRequest) (*v1.PictureListResponse, error) {
 	if err := protovalidate.Validate(req); err != nil {
 		return nil, util.ErrorValidateConvertKratos(err)
@@ -108,6 +111,72 @@ func (p *PictureService) PictureList(ctx context.Context, req *v1.PictureListReq
 	}, nil
 }
 
+func (p *PictureService) PictureSpaceListCache(ctx context.Context, req *v1.PictureListRequest) (*v1.PictureListUsingResponse, error) {
+	return p.PictureListCache(ctx, req)
+}
+
+func (p *PictureService) PictureListCache(ctx context.Context, req *v1.PictureListRequest) (*v1.PictureListUsingResponse, error) {
+	if err := protovalidate.Validate(req); err != nil {
+		return nil, util.ErrorValidateConvertKratos(err)
+	}
+	spaceId, err := strconv.Atoi(req.SpaceId)
+	if err != nil {
+		return nil, constant.ErrParams
+	}
+
+	start, _ := time.Parse(time.RFC3339, req.StartEditTime)
+	end, _ := time.Parse(time.RFC3339, req.EndEditTime)
+	pictures, total, err := p.picture.ListPageCache(ctx, &biz.PictureListCondition{
+		Pid:           req.Pid,
+		Category:      req.Category,
+		ReviewStatus:  constant.Pass, //仅能查阅已审核图片
+		Tags:          req.Tags,
+		PicSize:       req.PicSize,
+		PicWidth:      req.PicWidth,
+		PicHeight:     req.PicHeight,
+		PicFormat:     req.PicFormat,
+		PicScale:      req.PicScale,
+		SearchText:    req.SearchText,
+		SpaceId:       int64(spaceId),
+		StartEditTime: start,
+		EndEditTime:   end,
+		Page:          req.Page,
+		Size:          req.Size,
+		PicName:       req.PicName,
+		Introduction:  req.Introduction,
+		Ave:           req.Ave,
+	})
+	if err != nil {
+		return nil, err
+	}
+	replayData := make([]*v1.PictureUsingList, len(pictures))
+	var tags []string
+	for i, v := range pictures {
+		tags = nil
+		if v.Tags != "" {
+			err := json.Unmarshal([]byte(v.Tags), &tags)
+			if err != nil {
+				return nil, constant.ErrParams
+			}
+		}
+		replayData[i] = &v1.PictureUsingList{
+			Id:           strconv.FormatInt(v.ID, 10),
+			Pid:          strconv.FormatInt(v.Pid, 10),
+			Url:          v.URL,
+			PicName:      v.PicName,
+			Category:     v.Category,
+			Tags:         tags,
+			Webp:         v.Webp,
+			SpaceId:      strconv.FormatInt(v.SpaceID, 10),
+			ThumbnailUrl: v.ThumbnailURL,
+		}
+	}
+	return &v1.PictureListUsingResponse{
+		Records: replayData,
+		Total:   total,
+	}, nil
+}
+
 // PictureListUsing 分页查询图片用户使用
 func (p *PictureService) PictureListUsing(ctx context.Context, req *v1.PictureListRequest) (*v1.PictureListUsingResponse, error) {
 	if err := protovalidate.Validate(req); err != nil {
@@ -169,6 +238,7 @@ func (p *PictureService) PictureListUsing(ctx context.Context, req *v1.PictureLi
 		Total:   total,
 	}, nil
 }
+
 func (p *PictureService) PictureUpdate(ctx context.Context, req *v1.PictureUpdateRequest) (*v1.PictureUpdateResponse, error) {
 	if err := protovalidate.Validate(req); err != nil {
 		return nil, util.ErrorValidateConvertKratos(err)
@@ -321,60 +391,6 @@ func (p *PictureService) PictureUploadByBatch(ctx context.Context, req *v1.Pictu
 		Count: count,
 	}, nil
 }
-func (p *PictureService) PictureListCache(ctx context.Context, req *v1.PictureListCacheRequest) (*v1.PictureListCacheResponse, error) {
-	if err := protovalidate.Validate(req); err != nil {
-		return nil, util.ErrorValidateConvertKratos(err)
-	}
-	spaceId, err := strconv.Atoi(req.PictureListRequest.SpaceId)
-	if err != nil {
-		return nil, constant.ErrParams
-	}
-	pictures, total, err := p.picture.ListPageCache(ctx, &biz.PictureListCondition{
-		Pid:          req.PictureListRequest.Pid,
-		Category:     req.PictureListRequest.Category,
-		ReviewStatus: constant.Pass, //仅能查阅已审核图片
-		Tags:         req.PictureListRequest.Tags,
-		PicSize:      int64(req.PictureListRequest.Size),
-		PicWidth:     req.PictureListRequest.PicWidth,
-		PicHeight:    req.PictureListRequest.PicHeight,
-		PicFormat:    req.PictureListRequest.PicFormat,
-		PicScale:     req.PictureListRequest.PicScale,
-		SearchText:   req.PictureListRequest.SearchText,
-		SpaceId:      int64(spaceId),
-		Page:         req.PictureListRequest.Page,
-		Size:         req.PictureListRequest.Size,
-		PicName:      req.PictureListRequest.PicName,
-		Introduction: req.PictureListRequest.Introduction,
-	})
-	if err != nil {
-		return nil, err
-	}
-	replayData := make([]*v1.PictureData, len(pictures))
-	var tags []string
-	for i, v := range pictures {
-		tags = nil
-		if v.Tags != "" {
-			err := json.Unmarshal([]byte(v.Tags), &tags)
-			if err != nil {
-				return nil, constant.ErrParams
-			}
-		}
-		replayData[i] = &v1.PictureData{
-			Id:           strconv.FormatInt(v.ID, 10),
-			Pid:          strconv.FormatInt(v.Pid, 10),
-			Url:          v.URL,
-			Webp:         v.Webp,
-			ThumbnailUrl: v.URL,
-			PicName:      v.PicName,
-			Category:     v.Category,
-			Tags:         tags,
-		}
-	}
-	return &v1.PictureListCacheResponse{
-		Records: replayData,
-		Total:   total,
-	}, nil
-}
 
 func (p *PictureService) PictureSearchBySearch(ctx context.Context, req *v1.PictureSearchBySearchRequest) (*v1.PictureSearchBySearchResponse, error) {
 	if err := protovalidate.Validate(req); err != nil {
@@ -454,6 +470,7 @@ func (p *PictureService) PictureListEdit(ctx context.Context, req *v1.PictureLis
 	})
 	return &v1.PictureListEditResponse{}, err
 }
+
 func (p *PictureService) PictureCreateOutPaintingTask(ctx context.Context, req *v1.PictureCreateOutPaintingTaskRequest) (*v1.PictureCreateOutPaintingTaskResponse, error) {
 	if err := protovalidate.Validate(req); err != nil {
 		return nil, util.ErrorValidateConvertKratos(err)

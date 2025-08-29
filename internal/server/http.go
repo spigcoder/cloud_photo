@@ -57,6 +57,7 @@ func NewHTTPServer(logger log.Logger,
 		http.Middleware(
 			recovery.Recovery(),
 			logging.Server(logger),
+			middlewares.RequestLogger(logger), // 添加请求路径日志中间件
 			middlewares.Auth(a, ca),
 			//middlewares.MiddlewareCors(),
 		),

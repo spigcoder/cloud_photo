@@ -10,6 +10,7 @@ import (
 	"github.com/go-kratos/kratos/v2/log"
 )
 
+// 这个模块就是使用用来封装对于cos的各种操作。
 type PictureInfo struct {
 	Url          string
 	PicName      string
@@ -28,6 +29,7 @@ type PictureUploadCondition struct {
 	SpaceId int64
 }
 
+// 真正操作Oss的地方
 type OssRepo interface {
 	// UploadFile 上传文件
 	UploadFile(ctx context.Context, condition *PictureUploadCondition, file *multipart.FileHeader) (string, error)
@@ -56,7 +58,7 @@ func NewOssUseCase(oss OssRepo, logger log.Logger, space *SpaceUseCase) *OssUseC
 }
 
 func (o *OssUseCase) UploadFile(ctx context.Context) (string, error) {
-	file, handler, err := common.FormFile(ctx)
+	file, header, err := common.FormFile(ctx)
 	if err != nil {
 		return "", err
 	}
@@ -71,11 +73,12 @@ func (o *OssUseCase) UploadFile(ctx context.Context) (string, error) {
 	defer func(file multipart.File) {
 		err := file.Close()
 		if err != nil {
+			o.log.Error("close file err", "err", err)
 		}
 	}(file)
 	return o.oss.UploadFile(ctx, &PictureUploadCondition{
 		SpaceId: int64(atoi),
-	}, handler)
+	}, header)
 }
 func (o *OssUseCase) UploadFileBytes(ctx context.Context, fileBytes []byte) (*PictureInfo, error) {
 	// 获取空间id
@@ -93,6 +96,7 @@ func (o *OssUseCase) UploadFileBytes(ctx context.Context, fileBytes []byte) (*Pi
 	}
 	return o.oss.UploadFileBytes(ctx, &PictureUploadCondition{SpaceId: int64(atoi)}, fileBytes)
 }
+
 func (o *OssUseCase) DownLoadFile(ctx context.Context, key string) ([]byte, error) {
 	return o.oss.DownLoadFile(ctx, key)
 }
@@ -113,6 +117,7 @@ func (o *OssUseCase) UploadPictureAndParse(ctx context.Context) (*PictureInfo, e
 	defer func(file multipart.File) {
 		err := file.Close()
 		if err != nil {
+			o.log.Error("close file err", "err", err)
 		}
 	}(file)
 	// 获取空间

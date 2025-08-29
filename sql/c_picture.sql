@@ -14,6 +14,8 @@
  Date: 17/05/2025 20:43:21
 */
 
+-- 使用这种方法相比于gorm进行表的建立，可以让开发者更快的知道我们各个表是如何定义的
+
 SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;
 

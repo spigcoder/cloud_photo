@@ -22,6 +22,7 @@ import (
 
 	"github.com/asaskevich/govalidator"
 	"github.com/go-kratos/kratos/v2/log"
+	_ "golang.org/x/image/webp"
 
 	"github.com/tencentyun/cos-go-sdk-v5"
 )
@@ -72,7 +73,7 @@ func newTencentClient(log *log.Helper, conf *conf.Oss, snow *biz.SnowflakeUseCas
 	}, nil
 }
 
-// FileFormatValid 文件格式校验
+// FileFormatValid 文件格式校验，并生层在tecent的存储路径
 func (t *tencentClient) validFileFormat(condition *biz.PictureUploadCondition, target string, allows []string) (string, error) {
 	// 校验成功 生成文件路径前缀 /年月日/时分秒_id.后缀
 	for _, allow := range allows {
@@ -108,10 +109,10 @@ func (t *tencentClient) validFile(condition *biz.PictureUploadCondition, file *m
 	split := strings.Split(file.Filename, ".")
 	last := len(split) - 1
 	format, err := t.validFileFormat(condition, split[last], filetype)
+	//  文件验完毕也没有发现符合type 报错
 	if err != nil {
 		return "", err
 	}
-	//  文件验完毕也没有发现符合type 报错
 	return format, nil
 }
 
@@ -188,6 +189,9 @@ func (t *tencentClient) validFileBytes(condition *biz.PictureUploadCondition, fi
 	}, nil
 }
 
+//以上所有的内容，除了validURL需要发送HTTP请求来验证当前url是否合法之外，区域的校验就是为了做一件事
+//-- 判断当前上传的照片是否符合对应的后缀，以及文件的大小是否超出我们设置的文件大小的最大值
+
 // UploadFile 上传文件
 func (t *tencentClient) UploadFile(ctx context.Context, condition *biz.PictureUploadCondition, file *multipart.FileHeader) (string, error) {
 	path, err := t.validFile(condition, file)
@@ -217,6 +221,7 @@ func (t *tencentClient) UploadFile(ctx context.Context, condition *biz.PictureUp
 func (t *tencentClient) UploadFileBytes(ctx context.Context, condition *biz.PictureUploadCondition, fileBytes []byte) (*biz.PictureInfo, error) {
 	// 2. 从字节流创建Reader
 	fileReader := bytes.NewReader(fileBytes)
+	//我的思考：这个过程可不可以异步执行：不可以，因为我们首先要保证我们上传的文件的格式是正确的，然后才可以上传
 	validFileBytes, err := t.validFileBytes(condition, fileBytes)
 	if err != nil {
 		return nil, err
@@ -248,11 +253,6 @@ func (t *tencentClient) DownLoadFile(ctx context.Context, key string) ([]byte, e
 		return nil, err
 	}
 	return bs, nil
-	// 2. 获取对象到本地文件
-	//file, err := t.client.Object.GetToFile(context.Background(), key, localPath, nil)
-	//if err != nil {
-	//	return "", err
-	//}
 }
 
 // UploadPictureAndParse 上传图像并解析图像
@@ -383,13 +383,13 @@ func (t *tencentClient) UploadPictureByUrl(ctx context.Context, condition *biz.P
 		Url:          filePath + path,
 		PicName:      strings.Split(path, "/")[2],
 		PicSize:      size,
-		PicWidth:     int64(res.OriginalInfo.ImageInfo.Width),
-		PicHeight:    int64(res.OriginalInfo.ImageInfo.Height),
-		PicScale:     float32(res.OriginalInfo.ImageInfo.Width) / float32(res.OriginalInfo.ImageInfo.Height),
-		PicFormat:    res.OriginalInfo.ImageInfo.Format,
+		PicWidth:     int64(res.ProcessResults[0].Width),
+		PicHeight:    int64(res.ProcessResults[0].Height),
+		PicScale:     float32(res.ProcessResults[0].Width) / float32(res.ProcessResults[0].Height),
+		PicFormat:    res.ProcessResults[0].Format,
 		Webp:         filePath + pathWebp,
 		ThumbnailUrl: filePath + pathThumbnail,
-		Ave:          res.OriginalInfo.ImageInfo.Ave,
+		Ave:          res.OriginalInfo.ETag,
 	}, nil
 }
 

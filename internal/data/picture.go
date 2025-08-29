@@ -14,6 +14,7 @@ import (
 	"github.com/go-kratos/kratos/v2/log"
 )
 
+// 对于picture数据库的各种操作封装
 type pictureRepo struct {
 	data *Data
 	log  *log.Helper
@@ -168,6 +169,7 @@ func (s *pictureRepo) ListPage(ctx context.Context, condition *biz.PictureListCo
 	limit, offset := pkg.ConvertPageSize(condition.Page, condition.Size)
 	return q.Limit(limit).Offset(offset).Find()
 }
+
 func (s *pictureRepo) ListPageCache(ctx context.Context, key string) ([]*model.Picture, error) {
 	picture := s.data.rdb.Get(ctx, key).Val()
 	if picture != "" {
@@ -178,6 +180,18 @@ func (s *pictureRepo) ListPageCache(ctx context.Context, key string) ([]*model.P
 	}
 	return nil, nil
 }
+
+func (s *pictureRepo) ClearCacheByPattern(ctx context.Context, pattern string) error {
+	keys, err := s.data.rdb.Keys(ctx, pattern).Result()
+	if err != nil {
+		return err
+	}
+	if len(keys) > 0 {
+		return s.data.rdb.Del(ctx, keys...).Err()
+	}
+	return nil
+}
+
 func (s *pictureRepo) SetCache(ctx context.Context, key, pictures string) error {
 	return s.data.rdb.Set(ctx, key, pictures, time.Minute*5).Err()
 }

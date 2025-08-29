@@ -25,7 +25,7 @@ data:
   #数据库
   database:
     driver: mysql
-    source: user:password@tcp(127.0.0.1:3306)/c_picture?charset=utf8mb4&parseTime=True&loc=Local
+    source: root:123456@tcp(127.0.0.1:3306)/c_picture?charset=utf8mb4&parseTime=True&loc=Local
     max_open_conn: 10
     max_idle_conn: 20
     logLevel: 'info'
@@ -33,7 +33,6 @@ data:
   redis:
     addr: 127.0.0.1:6379
     username:
-    password: "xxx" # 必须加双引号
     db: 0
     min_idle_conn: 5000
     pool_size: 100
@@ -85,10 +84,10 @@ oss:
   tencent:
     access_key_id: xxx
     access_key_secret: xxx
-    region: xxx
-    bucket: xxx
+    region: ap-shanghai
+    bucket: spigcoder-1323793911
     cos_host: xxx
-  filesize: 2 # 单位 mb
+  filesize: 20 # 单位 mb
   filetype:
     - jpeg
     - jpg
@@ -99,7 +98,7 @@ oss:
 # AI api key
 ai:
   zp_key: xxx
-  ali_key: xxx
+  ali_key: sk-3ac5878d3cbc4aa3879aa10198b309a4
 # 链路追踪
 trace:
   endpoint: http://127.0.0.1:14268/api/traces

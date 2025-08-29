@@ -3,6 +3,7 @@
 // - protoc-gen-go-grpc v1.5.1
 // - protoc             (unknown)
 // source: space.proto
+//
 
 package v1
 

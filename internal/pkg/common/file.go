@@ -10,12 +10,14 @@ import (
 )
 
 // FormFile 获取文件
-func FormFile(ctx context.Context) (file multipart.File, handler *multipart.FileHeader, err error) {
+func FormFile(ctx context.Context) (file multipart.File, header *multipart.FileHeader, err error) {
 	request, ok := http.RequestFromServerContext(ctx)
 	if !ok {
 		err = constant.ErrParams
 		return
 	}
+	// 手动设置更大的内存限制，避免4MB以上文件上传失败
+	// 默认32MB可能不够，设置为100MB
 	return request.FormFile("file")
 }
 

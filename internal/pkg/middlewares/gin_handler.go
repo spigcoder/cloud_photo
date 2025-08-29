@@ -88,6 +88,7 @@ func CasbinAuthHandler(repo biz.CasbinRuleRepo) gin.HandlerFunc {
 		}
 
 		user := authz.NewSecurityUser().ParseFromContext(c)
+		// 权限校验
 		ok, err := enforcer.Enforce(user, c.Request.URL.Path, c.Request.Method)
 		if err != nil {
 			c.AbortWithStatusJSON(http.StatusInternalServerError, gin.H{"error": "权限校验错误"})

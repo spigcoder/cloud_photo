@@ -10,7 +10,7 @@ import (
 	"dream_cloud_chart/pkg/common/constant"
 	"encoding/json"
 	"fmt"
-	"path/filepath"
+	"math/rand"
 	"sort"
 	"strconv"
 	"strings"
@@ -45,6 +45,7 @@ type PictureListCondition struct {
 }
 
 type PictureRepo interface {
+	ClearCacheByPattern(ctx context.Context, pattern string) error
 	Create(ctx context.Context, picture *model.Picture) (*model.Picture, error)
 	Save(ctx context.Context, picture *model.Picture) (*model.Picture, error)
 	Delete(ctx context.Context, id int64) error
@@ -63,7 +64,6 @@ type PictureRepo interface {
 	SpaceUsageTags(ctx context.Context, queryAll bool, queryPublic bool, spaceId int64) ([]*SpaceTagsCondition, error)
 	SpacePictureSizeAnalyze(ctx context.Context, queryAll bool, queryPublic bool, spaceId int64) ([]int32, error)
 	SpacePictureUserAnalyze(ctx context.Context, queryAll bool, queryPublic bool, userid int64, timeDimension string) ([]*SpaceAnalyzeUserCondition, error)
-
 	// cache
 	ListPageCache(ctx context.Context, key string) ([]*model.Picture, error)
 }
@@ -118,7 +118,7 @@ func (p *PictureUseCase) CheckPictureAuth(ctx context.Context, picture *model.Pi
 	// 公共空间 本人和管理员可操作
 	if picture.SpaceID == 0 {
 		// 不是管理员 还不是用户本人 无权限操作
-		if claim.RoleKey != constant.RoleUser && claim.UserID != picture.UserID {
+		if claim.RoleKey != constant.SpaceAdmin && claim.UserID != picture.UserID {
 			return constant.ErrSpaceNotAuth
 		}
 	} else { // 私有空间 或团队空间
@@ -158,6 +158,7 @@ func (p *PictureUseCase) CreatePicture(ctx context.Context, picture *model.Pictu
 	picture.UpdatedAt = time.Now()
 	return p.pictureRepo.Create(ctx, picture)
 }
+
 func (p *PictureUseCase) SavePicture(ctx context.Context, picture *model.Picture) (*model.Picture, error) {
 	p.log.WithContext(ctx).Infof("CreatePicture:%v", picture)
 	//获取登录用户信息
@@ -188,6 +189,15 @@ func (p *PictureUseCase) SavePicture(ctx context.Context, picture *model.Picture
 		picture.ReviewStatus = constant.Pass
 		picture.ReviewMessage = "管理员自动通过"
 		picture.ReviewerID = claims.UserID
+		defer func() {
+			// 使用新的context避免原始ctx被取消导致Redis操作失败
+			newCtx := context.Background()
+			pattern := fmt.Sprintf("%s*", constant.RedisPictureList)
+			if err := p.pictureRepo.ClearCacheByPattern(newCtx, pattern); err != nil {
+				p.log.Errorf("ClearCacheByPattern err:%v", err)
+			}
+			p.cache.Flush()
+		}()
 	} else if picture.SpaceID == 0 { // 公共图库 需要审核
 		// 用户上传 需要审核
 		picture.ReviewStatus = constant.Reviewing
@@ -239,8 +249,8 @@ func (p *PictureUseCase) SaveBatchPicture(ctx context.Context, picture *model.Pi
 	}
 	now := time.Now()
 	// 尚未添加信息 需要审核
-	picture.ReviewStatus = constant.Pass
-	picture.ReviewMessage = "管理员审核自动通过"
+	picture.ReviewStatus = constant.Reviewing
+	picture.ReviewMessage = "需要审核"
 	picture.ReviewAt = now
 	picture.CreatedAt = now
 	picture.UpdatedAt = now
@@ -260,6 +270,51 @@ func (p *PictureUseCase) ListPage(ctx context.Context, req *PictureListCondition
 	return
 }
 
+func (p *PictureUseCase) ListPageCache(ctx context.Context, req *PictureListCondition) (pictures []*model.Picture, total int32, err error) {
+	if err := p.space.CheckAuthSpace(ctx, req.SpaceId, false); err != nil {
+		return nil, 0, err
+	}
+	req.ReviewStatus = constant.Pass // 强制只查询已审核图片
+
+	// 1. 构造缓存Key MD5哈希请求参数可以减少key的长度
+	marshal, err := json.Marshal(req)
+	if err != nil {
+		return nil, 0, constant.ErrParams
+	}
+	redisKey := fmt.Sprintf("%s%x", constant.RedisPictureList, md5.Sum(marshal))
+	total, err = p.pictureRepo.Count(ctx, req)
+	if err != nil {
+		return nil, 0, err
+	}
+	// 2. 尝试从一级缓存(本地)获取
+	// 五分钟的缓存 10分钟清理一过期数据
+	if pictures, found := p.cache.Get(redisKey); found {
+		return pictures.([]*model.Picture), total, nil
+	}
+	// 3. 一级缓存未命中，尝试从二级缓存(分布式缓存)获取
+	if pictures, err := p.pictureRepo.ListPageCache(ctx, redisKey); err == nil && pictures != nil {
+		// 二级缓存命中，返回结果 并且更新一级缓存
+		p.cache.Set(redisKey, pictures, cache.DefaultExpiration)
+		return pictures, total, err
+	}
+	// 4. 多级缓存均未命中，查询数据库
+	pictures, _, err = p.ListPage(ctx, req)
+	if err != nil {
+		return nil, 0, fmt.Errorf("%w: 查询失败", constant.ErrParams)
+	}
+
+	// 4. 异步更新多级缓存（忽略错误，目的就是即使数据库中没有数据也会更新缓存，这样可以避免缓存穿透）
+	go func() {
+		if picturesJson, err := json.Marshal(pictures); err == nil {
+			p.cache.Set(redisKey, pictures, cache.DefaultExpiration)
+			_ = p.pictureRepo.SetCache(ctx, redisKey, string(picturesJson))
+		}
+	}()
+
+	// 5. 返回结果
+	return pictures, total, err
+}
+
 func (p *PictureUseCase) DeletePicture(ctx context.Context, pid int64) error {
 	p.log.WithContext(ctx).Infof("PictureDelete:%v", pid)
 	oldPicture, err := p.pictureRepo.FindById(ctx, pid)
@@ -270,12 +325,16 @@ func (p *PictureUseCase) DeletePicture(ctx context.Context, pid int64) error {
 	if err = p.CheckPictureAuth(ctx, oldPicture); err != nil {
 		return err
 	}
-
+	//使用事物
 	if err = p.tx.Transaction(ctx, func(ctx context.Context) error {
 		if err := p.pictureRepo.Delete(ctx, oldPicture.Pid); err != nil {
 			return err
 		}
-		// 公共空间无需更新
+		pattern := fmt.Sprintf("%s*", constant.RedisPictureList)
+		if err := p.pictureRepo.ClearCacheByPattern(ctx, pattern); err != nil {
+			return err
+		}
+		p.cache.Flush()
 		if oldPicture.SpaceID == 0 {
 			// 原始文件删除并且空间得以更新 删除存储中的文件缩略图和webp
 			go func(oldPicture *model.Picture) {
@@ -306,7 +365,7 @@ func (p *PictureUseCase) DeletePicture(ctx context.Context, pid int64) error {
 	return nil
 }
 
-// EditPicture 用户编辑可用
+// EditPicture 这里是用户的上传逻辑，在这里不需要将照片更改为代审核的
 func (p *PictureUseCase) EditPicture(ctx context.Context, req *v1.PictureEditRequest) error {
 	p.log.WithContext(ctx).Infof("PictureEdit:%v", req)
 	atoi, _ := strconv.Atoi(req.Pid)
@@ -323,6 +382,10 @@ func (p *PictureUseCase) EditPicture(ctx context.Context, req *v1.PictureEditReq
 	oldPicture.Introduction = req.Introduction
 	oldPicture.Category = req.Category
 	oldPicture.EditAt = time.Now()
+	claims, err := authz.MustFromContext(ctx)
+	if claims.RoleKey == constant.RoleUser {
+		oldPicture.ReviewStatus = constant.Reviewing
+	}
 	return p.pictureRepo.EditByID(ctx, oldPicture)
 }
 
@@ -365,29 +428,26 @@ func (p *PictureUseCase) FindByIdPicture(ctx context.Context, condition *Picture
 
 // ReviewPicture 图片审核仅限管理员
 func (p *PictureUseCase) ReviewPicture(ctx context.Context, picture *model.Picture) error {
-	if picture.ReviewStatus == constant.Reviewing {
-		return constant.ErrPictureReview
-	}
 	fromContext, err := authz.MustFromContext(ctx)
 	if err != nil {
 		return err
 	}
-	if picture.ReviewStatus == constant.Pass {
-		picture.ReviewMessage = "审核通过"
-	}
-	if picture.ReviewStatus == constant.Reject {
-		picture.ReviewMessage = "审核未通过"
-	}
 	picture.ReviewerID = fromContext.UserID
 	picture.ReviewAt = time.Now()
-	return p.pictureRepo.UpdateReview(ctx, picture)
+	err = p.pictureRepo.UpdateReview(ctx, picture)
+	go func() {
+		newCtx := context.Background()
+		pattern := fmt.Sprintf("%s*", constant.RedisPictureList)
+		if err := p.pictureRepo.ClearCacheByPattern(newCtx, pattern); err != nil {
+			p.log.Errorf("ClearCacheByPattern err:%v", err)
+		}
+		p.cache.Flush()
+	}()
+	return err
 }
 
 // BatchPicture 爬虫爬取图片
 func (p *PictureUseCase) BatchPicture(ctx context.Context, req *v1.PictureUploadByBatchRequest) (int32, error) {
-	//抓取内容 这个网站不容易被封
-	fetchUrl := fmt.Sprintf("https://cn.bing.com/images/async?q=%s&mmasync=1", req.SearchText)
-	//解析tag
 	var tags string
 	if len(req.Tags) != 0 {
 		bytes, err := json.Marshal(req.Tags)
@@ -396,86 +456,20 @@ func (p *PictureUseCase) BatchPicture(ctx context.Context, req *v1.PictureUpload
 			return 0, constant.ErrParams
 		}
 	}
-	//解析内容
-	c := colly.NewCollector()
-	// 限制并发和延迟（避免被封）
-	err := c.Limit(&colly.LimitRule{
-		DomainGlob:  "*bing.com*",
-		Parallelism: 2,
-		Delay:       1 * time.Second,
-	})
-	if err != nil {
-		return 0, err
-	}
-	// 3. 图片计数器
-	var downloadedCount int
-	maxDownload := int(req.Count) // 从请求参数获取最大下载数量
-
-	// 4. 解析图片元素 对于我们遇到的每一个goquerySelector元素 都会进入一次循环 直到全部元素遍历完毕
-	c.OnHTML("img.mimg", func(e *colly.HTMLElement) {
-		// 全部下载完毕 停止解析
-		if downloadedCount >= maxDownload {
-			return
-		}
-		// src获取到的一般是缩略图 源地址高清图请将对于我们遇到的每一个goquerySelector元素设置为a.iusc 从murl中获取源地址高清图
-		//imgM := e.Attr("m")
-		//var data map[string]interface{}
-		//err := json.Unmarshal([]byte(imgM), &data)
-		//murl := data["murl"]
-		//p.log.Infof("murl:%s", murl)
-
-		// 对路径进行处理	防止转义或者与对象存储产生冲突 以及确保获取完整图片内容
-		imgUrl := e.Attr("src")
-		if imgUrl == "" {
-			imgUrl = e.Attr("data-src")
-		}
-		p.log.Infof("imgUrl Original:%s", imgUrl)
-		// 去除链接参数
-		markIndex := strings.Index(imgUrl, "?")
-		if markIndex > 0 { // 防止下标越界
-			imgUrl = imgUrl[:markIndex]
-		}
-		p.log.Infof("imgUrl:%s", imgUrl)
-		// 处理相对路径
-		if !strings.HasPrefix(imgUrl, "http") {
-			imgUrl = "https:" + imgUrl
-		}
-		// 流式传输
-		////  下载图片
-		//resp, err := http.Get(imgUrl)
-		//if err != nil {
-		//	p.log.Errorf("下载图片失败: %v, URL: %s", err, imgUrl)
-		//	return
-		//}
-		//defer resp.Body.Close()
-		//
-		////  获取图片内容
-		//imgData, err := io.ReadAll(resp.Body)
-		//if err != nil {
-		//	p.log.Errorf("读取图片数据失败: %v", err)
-		//	return
-		//}
-
-		// 5. 获取文件名
-		fileName := filepath.Base(imgUrl)
-		if !strings.HasSuffix(strings.ToLower(fileName), ".jpg") &&
-			!strings.HasSuffix(strings.ToLower(fileName), ".jpeg") &&
-			!strings.HasSuffix(strings.ToLower(fileName), ".png") {
-			fileName = fmt.Sprintf("%d_%s.jpg", time.Now().Unix(), req.SearchText)
-		}
-		// 6. 上传cos
-		//pictureInfo, err := p.oss.UploadFileBytes(ctx, imgData)
-		pictureInfo, err := p.oss.UploadPictureAndParseByUrl(ctx, &PictureInfo{Url: imgUrl})
+	var downloadImageDirectly = func(url string, count int) {
+		pictureInfo, err := p.oss.UploadPictureAndParseByUrl(ctx, &PictureInfo{
+			Url:     url,
+			SpaceId: int64(0),
+		})
 		if err != nil {
 			p.log.Errorf("上传图片失败: %v", err)
 			return
 		}
-		// 7. 保存图片数据到数据库 可以优化为批量插入 但是因为此方法仅限管理员使用 没有任何并发量 故可以等待
 		_, err = p.SaveBatchPicture(ctx, &model.Picture{
 			URL:          pictureInfo.Url,
 			Webp:         pictureInfo.Webp,
 			ThumbnailURL: pictureInfo.ThumbnailUrl,
-			PicName:      fmt.Sprintf("%s%d", req.SearchText, downloadedCount+1),
+			PicName:      fmt.Sprintf("%s%d", req.SearchText, count+1),
 			PicSize:      pictureInfo.PicSize,
 			PicWidth:     int32(pictureInfo.PicWidth),
 			PicHeight:    int32(pictureInfo.PicHeight),
@@ -485,76 +479,179 @@ func (p *PictureUseCase) BatchPicture(ctx context.Context, req *v1.PictureUpload
 			Tags:         tags,
 			Introduction: req.Introduction,
 		})
-		if err != nil {
-			p.log.Errorf("保存图片失败: %v", err)
+	}
+	// 初始化随机种子
+	r := rand.New(rand.NewSource(time.Now().UnixNano()))
+
+	// 随机选择subreddit版块
+	subreddits := []string{"pics", "EarthPorn", "itookapicture", "photocritique", "photographs", "nocontextpics", "mildlyinteresting"}
+	selectedSubreddit := subreddits[r.Intn(len(subreddits))]
+
+	// 随机选择排序方式
+	sortTypes := []string{"hot", "top", "new", "rising"}
+	selectedSort := sortTypes[r.Intn(len(sortTypes))]
+
+	// 随机选择时间范围（仅对top排序有效）
+	timeRanges := []string{"", "?t=day", "?t=week", "?t=month", "?t=year"}
+	timeRange := ""
+	if selectedSort == "top" {
+		timeRange = timeRanges[r.Intn(len(timeRanges))]
+	}
+
+	// 创建一个Colly实例
+	c := colly.NewCollector(
+		colly.AllowedDomains("www.reddit.com", "old.reddit.com", "i.redd.it", "i.imgur.com", "imgur.com"),
+	)
+
+	// 设置User-Agent
+	c.UserAgent = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+
+	// 设置请求头
+	c.OnRequest(func(r *colly.Request) {
+		r.Headers.Set("Accept", "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8")
+		r.Headers.Set("Accept-Language", "en-US,en;q=0.5")
+		r.Headers.Set("Accept-Encoding", "gzip, deflate")
+		r.Headers.Set("Connection", "keep-alive")
+		r.Headers.Set("Upgrade-Insecure-Requests", "1")
+		fmt.Printf("请求开始：%s\n", r.URL)
+	})
+
+	// 创建一个计数器，用于限制图片数量
+	count := 0
+
+	// 创建一个map用于去重，避免下载重复图片
+	processedLinks := make(map[string]bool)
+
+	// 注册HTML回调函数，用于解析图片链接
+	c.OnHTML("a[href]", func(e *colly.HTMLElement) {
+		// 获取链接地址
+		link := e.Attr("href")
+
+		// 检查是否已经处理过这个链接
+		if processedLinks[link] {
 			return
 		}
-		downloadedCount++
-		p.log.Infof("成功下载并上传第 %d/%d 张图片: %s", downloadedCount, maxDownload, pictureInfo.Url)
+
+		// 处理可能的图片链接（包括Reddit和imgur）
+		isPotentialImage := strings.HasSuffix(link, ".png") ||
+			strings.HasSuffix(link, ".jpg") ||
+			strings.HasSuffix(link, ".jpeg") ||
+			strings.Contains(link, "i.redd.it") ||
+			strings.Contains(link, "i.imgur.com") ||
+			strings.Contains(link, "imgur.com/")
+
+		if !isPotentialImage {
+			return
+		}
+
+		// 限制图片数量
+		if count >= int(req.Count) {
+			return
+		}
+
+		// 如果是imgur链接但不是直接图片，转换为直接图片链接
+		if strings.Contains(link, "imgur.com/") && !strings.HasSuffix(link, ".png") && !strings.HasSuffix(link, ".jpg") && !strings.HasSuffix(link, ".jpeg") {
+			// 提取imgur ID并转换为图片链接
+			if strings.Contains(link, "/gallery/") || strings.Contains(link, "/a/") {
+				return // 跳过画廊链接
+			}
+			// 简单的imgur单图处理，转换为jpg
+			imgurID := strings.TrimPrefix(link, "https://imgur.com/")
+			imgurID = strings.TrimPrefix(imgurID, "http://imgur.com/")
+			if len(imgurID) > 0 && !strings.Contains(imgurID, "/") {
+				link = "https://i.imgur.com/" + imgurID + ".jpg"
+				fmt.Printf("转换imgur链接为图片: %s\n", link)
+			}
+		}
+
+		// 对于i.redd.it链接，直接下载
+		if strings.Contains(link, "i.redd.it") {
+			// 标记链接为已处理
+			processedLinks[link] = true
+			downloadImageDirectly(link, count)
+			count++
+			return
+		}
+
+		// 标记链接为已处理并访问
+		processedLinks[link] = true
+		c.Visit(link)
 	})
-	// 8. 错误处理
+
+	// 注册图片回调函数，用于下载图片
+	c.OnResponse(func(r *colly.Response) {
+		// 获取图片URL
+		url := r.Request.URL.String()
+
+		// 检查Content-Type确保是真正的图片
+		contentType := r.Headers.Get("Content-Type")
+		if !strings.Contains(contentType, "image") {
+			fmt.Printf("跳过非图片内容: %s (Content-Type: %s)\n", url, contentType)
+			return
+		}
+
+		// 检查响应体是否有内容
+		if len(r.Body) == 0 {
+			fmt.Printf("图片响应体为空: %s\n", url)
+			return
+		}
+
+		// 检查文件大小，过滤掉过小的文件（可能是错误页面）
+		if len(r.Body) < 1000 {
+			fmt.Printf("文件过小，跳过: %s (大小: %d bytes)\n", url, len(r.Body))
+			return
+		}
+
+		pictureInfo, err := p.oss.UploadPictureAndParseByUrl(ctx, &PictureInfo{
+			Url:     url,
+			SpaceId: int64(0),
+		})
+		if err != nil {
+			p.log.Errorf("上传图片失败: %v", err)
+			return
+		}
+		_, err = p.SaveBatchPicture(ctx, &model.Picture{
+			URL:          pictureInfo.Url,
+			Webp:         pictureInfo.Webp,
+			ThumbnailURL: pictureInfo.ThumbnailUrl,
+			PicName:      fmt.Sprintf("%s%d", req.SearchText, count+1),
+			PicSize:      pictureInfo.PicSize,
+			PicWidth:     int32(pictureInfo.PicWidth),
+			PicHeight:    int32(pictureInfo.PicHeight),
+			PicScale:     float64(pictureInfo.PicScale),
+			PicFormat:    pictureInfo.PicFormat,
+			Category:     req.Category,
+			Tags:         tags,
+			Introduction: req.Introduction,
+		})
+		count++
+	})
+
 	c.OnError(func(r *colly.Response, err error) {
-		p.log.Errorf("请求失败: %v, URL: %s", err, r.Request.URL)
+		fmt.Printf("请求失败：%s\n", r.Request.URL)
+		fmt.Println(err)
 	})
-	// 9. 开始爬取
-	err = c.Visit(fetchUrl)
-	if err != nil {
-		return 0, constant.ErrUrlNotFound
-	}
-	// 10. 等待所有异步请求完成
-	c.Wait()
-	//返回成功下载图片数量
-	return int32(downloadedCount), nil
+
+	c.OnScraped(func(r *colly.Response) {
+		fmt.Println("爬取结束")
+	})
+
+	// 构建URL并开始爬取
+	baseURL := fmt.Sprintf("https://old.reddit.com/r/%s/%s/%s", selectedSubreddit, selectedSort, timeRange)
+	fmt.Printf("访问URL: %s\n", baseURL)
+	fmt.Println("爬取开始")
+	c.Visit(baseURL)
+	return int32(count), nil
 }
 
 // ListPageCache 批量获取文件 缓存
-func (p *PictureUseCase) ListPageCache(ctx context.Context, req *PictureListCondition) (pictures []*model.Picture, total int32, err error) {
-	req.ReviewStatus = constant.Pass // 强制只查询已审核图片
-
-	// 1. 构造缓存Key MD5哈希请求参数可以减少key的长度
-	marshal, err := json.Marshal(req)
-	if err != nil {
-		return nil, 0, constant.ErrParams
-	}
-	redisKey := fmt.Sprintf("%s%x", constant.RedisPictureList, md5.Sum(marshal))
-	total, err = p.pictureRepo.Count(ctx, req)
-	if err != nil {
-		return nil, 0, err
-	}
-	// 2. 尝试从一级缓存(本地)获取
-	// 五分钟的缓存 10分钟清理一过期数据
-	if pictures, found := p.cache.Get(redisKey); found {
-		return pictures.([]*model.Picture), total, nil
-	}
-	// 3. 一级缓存未命中，尝试从二级缓存(分布式缓存)获取
-	if pictures, err := p.pictureRepo.ListPageCache(ctx, redisKey); err == nil && pictures != nil {
-		// 二级缓存命中，返回结果 并且更新一级缓存
-		p.cache.Set(redisKey, pictures, cache.DefaultExpiration)
-		return pictures, total, err
-	}
-	// 4. 多级缓存均未命中，查询数据库
-	pictures, _, err = p.ListPage(ctx, req)
-	if err != nil {
-		return nil, 0, fmt.Errorf("%w: 查询失败", constant.ErrParams)
-	}
-
-	// 4. 异步更新多级缓存（忽略错误）
-	go func() {
-		if picturesJson, err := json.Marshal(pictures); err == nil {
-			p.cache.Set(redisKey, pictures, cache.DefaultExpiration)
-			_ = p.pictureRepo.SetCache(ctx, redisKey, string(picturesJson))
-		}
-	}()
-
-	// 5. 返回结果
-	return pictures, total, err
-}
 
 // PictureSearchByPicture 以图搜图
 func (p *PictureUseCase) PictureSearchByPicture(ctx context.Context, url string) ([]*ImageSearchResult, error) {
 	return p.api.GetImageList(ctx, url)
 }
 
+// 通过颜色来搜图
 func (p *PictureUseCase) ListPageByColor(ctx context.Context, req *PictureListCondition) ([]*model.Picture, int32, error) {
 	if err := p.space.CheckAuthSpace(ctx, req.SpaceId, false); err != nil {
 		return nil, 0, err
@@ -593,6 +690,7 @@ func (p *PictureUseCase) ListPageByColor(ctx context.Context, req *PictureListCo
 	}
 	return result, int32(len(pictures)), err
 }
+
 func (p *PictureUseCase) ListEdit(ctx context.Context, ids []int64, req *PictureListCondition) error {
 	if err := p.space.CheckAuthSpace(ctx, req.SpaceId, false); err != nil {
 		return err

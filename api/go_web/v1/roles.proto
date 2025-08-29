@@ -7,6 +7,7 @@ import "google/api/annotations.proto";
 import "buf/validate/validate.proto";
 import "google/protobuf/timestamp.proto";
 import "base.proto";
+//
 
 // 角色管理
 service RolesService{

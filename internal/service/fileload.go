@@ -14,6 +14,7 @@ import (
 )
 
 type FileUploadService struct {
+	//用于封装对于oss的各种操作
 	oss     *biz.OssUseCase
 	picture *biz.PictureUseCase
 	log     *log.Helper

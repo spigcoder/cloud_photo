@@ -10,6 +10,8 @@ import (
 	"github.com/go-kratos/kratos/v2/log"
 )
 
+//
+
 type spaceRepo struct {
 	data *Data
 	log  *log.Helper
@@ -27,6 +29,7 @@ func (s *spaceRepo) Create(ctx context.Context, space *model.Space) error {
 	q := s.data.Query(ctx).Space
 	return q.WithContext(ctx).Clauses().Create(space)
 }
+
 func (s *spaceRepo) UpdateById(ctx context.Context, space *model.Space) error {
 	q := s.data.Query(ctx).Space
 	_, err := q.WithContext(ctx).Clauses().Where(q.ID.Eq(space.ID)).Updates(space)
@@ -107,6 +110,7 @@ func (s *spaceRepo) ListPageWithUser(ctx context.Context, condition *biz.SpaceCo
 	err := q.Select(m.ALL, u.UID, u.Username, u.Avatar, u.Status, u.NickName).Join(u, m.UserID.EqCol(u.UID)).Limit(limit).Offset(offset).Scan(&space)
 	return space, err
 }
+
 func (s *spaceRepo) Delete(ctx context.Context, id int64) error {
 	q := s.data.Query(ctx).Space
 	_, err := q.WithContext(ctx).Clauses().Where(q.ID.Eq(id)).Delete()

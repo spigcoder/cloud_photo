@@ -8,6 +8,7 @@ import (
 	"dream_cloud_chart/pkg/common/constant"
 	"encoding/json"
 	errors2 "errors"
+	"fmt"
 	"io"
 	"net/http"
 	"strings"
@@ -107,8 +108,9 @@ func (a *aliAiRepo) GetImageOutPaintingTask(ctx context.Context, id string) (*v1
 	case "FAILED":
 		// 返回错误逻辑
 		return nil, errors2.New(put["message"].(string))
-	case "RUNNING":
+	case "RUNNING", "PENDING":
 		// 返回进行中逻辑（例如轮询或等待）
+		fmt.Println(put["task_status"].(string))
 		return nil, nil
 	default:
 		return nil, constant.ErrApi

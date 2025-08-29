@@ -7,6 +7,7 @@ type SnowflakeRepo interface {
 	GenerateOnlyId() int64
 }
 
+// 就是个用来生成雪花io的
 type SnowflakeUseCase struct {
 	repo SnowflakeRepo
 	log  *log.Helper

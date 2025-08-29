@@ -22,6 +22,8 @@ func AuthWhiteListMatcher() selector.MatchFunc {
 	whiteList["/api.go_web.v1.SysUserService/SysUserLogin"] = struct{}{}
 	whiteList["/api.go_web.v1.SysUserService/SysUserRegister"] = struct{}{}
 	whiteList["/api.go_web.v1.CaptchaService/CreateCaptcha"] = struct{}{}
+	whiteList["/api.go_web.v1.PictureService/PictureListCache"] = struct{}{}
+	whiteList["/api.go_web.v1.PictureService/PictureTagCategory"] = struct{}{}
 	return func(ctx context.Context, operation string) bool {
 		if _, ok := whiteList[operation]; ok {
 			return false

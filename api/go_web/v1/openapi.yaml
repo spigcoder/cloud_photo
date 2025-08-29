@@ -314,7 +314,7 @@ paths:
                 content:
                     application/json:
                         schema:
-                            $ref: '#/components/schemas/api.go_web.v1.PictureListCacheRequest'
+                            $ref: '#/components/schemas/api.go_web.v1.PictureListRequest'
                 required: true
             responses:
                 "200":
@@ -322,7 +322,7 @@ paths:
                     content:
                         application/json:
                             schema:
-                                $ref: '#/components/schemas/api.go_web.v1.PictureListCacheResponse'
+                                $ref: '#/components/schemas/api.go_web.v1.PictureListUsingResponse'
     /v1/picture/one:
         post:
             tags:
@@ -418,6 +418,24 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/api.go_web.v1.PictureSearchBySearchResponse'
+    /v1/picture/space/cache:
+        post:
+            tags:
+                - PictureService
+            operationId: PictureService_PictureSpaceListCache
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/api.go_web.v1.PictureListRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.go_web.v1.PictureListUsingResponse'
     /v1/picture/tag-category:
         get:
             tags:
@@ -1740,21 +1758,6 @@ components:
                     type: string
                 err_message:
                     type: string
-        api.go_web.v1.PictureListCacheRequest:
-            type: object
-            properties:
-                picture_list_request:
-                    $ref: '#/components/schemas/api.go_web.v1.PictureListRequest'
-        api.go_web.v1.PictureListCacheResponse:
-            type: object
-            properties:
-                records:
-                    type: array
-                    items:
-                        $ref: '#/components/schemas/api.go_web.v1.PictureData'
-                total:
-                    type: integer
-                    format: int32
         api.go_web.v1.PictureListEditRequest:
             type: object
             properties:

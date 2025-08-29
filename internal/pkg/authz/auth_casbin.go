@@ -54,7 +54,6 @@ func (su *securityUser) ParseFromContext(ctx context.Context) error {
 		return constant.ErrUserTokenMiss
 	}
 	su.Path = ts.Operation()
-
 	// 3. 获取HTTP传输器并提取方法
 	ht, ok := ts.(http.Transporter)
 	if !ok {

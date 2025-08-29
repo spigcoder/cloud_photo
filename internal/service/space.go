@@ -40,6 +40,7 @@ func (s *SpaceService) SpaceCreate(ctx context.Context, req *v1.SpaceCreateReque
 	}
 	return &v1.SpaceCreateResponse{}, nil
 }
+
 func (s *SpaceService) SpaceUpdate(ctx context.Context, req *v1.SpaceUpdateRequest) (*v1.SpaceUpdateResponse, error) {
 	if err := protovalidate.Validate(req); err != nil {
 		return nil, pkg.ErrorValidateConvertKratos(err)
@@ -60,6 +61,7 @@ func (s *SpaceService) SpaceUpdate(ctx context.Context, req *v1.SpaceUpdateReque
 	}
 	return &v1.SpaceUpdateResponse{}, nil
 }
+
 func (s *SpaceService) SpaceListWithUser(ctx context.Context, req *v1.SpaceListWithUserRequest) (*v1.SpaceListWithUserResponse, error) {
 	if err := protovalidate.Validate(req); err != nil {
 		return nil, pkg.ErrorValidateConvertKratos(err)
@@ -106,6 +108,7 @@ func (s *SpaceService) SpaceListWithUser(ctx context.Context, req *v1.SpaceListW
 		Total:   int32(count),
 	}, nil
 }
+
 func (s *SpaceService) SpaceDelete(ctx context.Context, req *v1.SpaceDeleteRequest) (*v1.SpaceDeleteResponse, error) {
 	if err := protovalidate.Validate(req); err != nil {
 		return nil, pkg.ErrorValidateConvertKratos(err)
@@ -121,6 +124,7 @@ func (s *SpaceService) SpaceDelete(ctx context.Context, req *v1.SpaceDeleteReque
 	return &v1.SpaceDeleteResponse{}, nil
 }
 
+// 根据空间id进行查询
 func (s *SpaceService) SpaceUserFindById(ctx context.Context, req *v1.SpaceUserFindByIdRequest) (*v1.SpaceUserFindByIdResponse, error) {
 	if err := protovalidate.Validate(req); err != nil {
 		return nil, pkg.ErrorValidateConvertKratos(err)
@@ -150,6 +154,8 @@ func (s *SpaceService) SpaceUserFindById(ctx context.Context, req *v1.SpaceUserF
 		},
 	}, nil
 }
+
+// 根据用户ID进行查询
 func (s *SpaceService) SpaceUserFindByUserId(ctx context.Context, req *v1.SpaceUserFindByUserIdRequest) (*v1.SpaceUserFindByUserIdResponse, error) {
 	if err := protovalidate.Validate(req); err != nil {
 		return nil, pkg.ErrorValidateConvertKratos(err)
@@ -182,6 +188,7 @@ func (s *SpaceService) SpaceUserFindByUserId(ctx context.Context, req *v1.SpaceU
 		},
 	}, nil
 }
+
 func (s *SpaceService) SpaceEdit(ctx context.Context, req *v1.SpaceEditRequest) (*v1.SpaceEditResponse, error) {
 	if err := protovalidate.Validate(req); err != nil {
 		return nil, pkg.ErrorValidateConvertKratos(err)

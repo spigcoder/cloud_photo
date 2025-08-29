@@ -10,7 +10,7 @@ import (
 var ProviderSet = wire.NewSet(
 	NewSysRoleUseCase,
 	NewCaptchaUseCase,
-	NewSysUserRepo,
+	NewSysUserUseCase,
 	NewAuthUseCase,
 	NewCasbinRuleUseCase,
 	NewSnowflakeUseCase,

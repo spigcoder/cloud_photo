@@ -92,7 +92,7 @@ func (c *CasbinRuleUseCase) CasbinRuleDelete(ctx context.Context, path, method s
 	return c.repo.CasbinRuleDelete(ctx, path, method)
 }
 
-// CasbinRoleAddParent 为角色添加继承
+// 添加角色
 func (c *CasbinRuleUseCase) CasbinRoleAddParent(ctx context.Context, role *dataModel.CasbinRule) error {
 	return c.repo.CasbinRuleAddParent(ctx, role)
 }

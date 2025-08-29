@@ -3,6 +3,7 @@ syntax = "proto3";
 
 package api.go_web.v1;
 
+//
 option go_package = "api/go_web/v1;v1";
 
 import "google/api/annotations.proto";

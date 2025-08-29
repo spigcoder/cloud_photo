@@ -3,6 +3,7 @@
 // - protoc-gen-go-grpc v1.5.1
 // - protoc             (unknown)
 // source: snowflake.proto
+//
 
 package v1
 

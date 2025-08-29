@@ -98,7 +98,8 @@ message CreateSysUserRequest {
       message: "用户名长度不符合"
       expression: "this.size() > 5 && this.size() <= 18"
     }];
-  string password = 2[json_name = "password", (buf.validate.field).string.min_len=5,
+  string password = 2[json_name = "password",
+    (buf.validate.field).string.min_len=5,
     (buf.validate.field).string.max_len=18,
     (buf.validate.field).cel = {
       id: "password.length"

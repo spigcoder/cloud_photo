@@ -30,6 +30,7 @@ const (
 	PictureService_PictureReview_FullMethodName                = "/api.go_web.v1.PictureService/PictureReview"
 	PictureService_PictureUploadByBatch_FullMethodName         = "/api.go_web.v1.PictureService/PictureUploadByBatch"
 	PictureService_PictureListCache_FullMethodName             = "/api.go_web.v1.PictureService/PictureListCache"
+	PictureService_PictureSpaceListCache_FullMethodName        = "/api.go_web.v1.PictureService/PictureSpaceListCache"
 	PictureService_PictureSearchBySearch_FullMethodName        = "/api.go_web.v1.PictureService/PictureSearchBySearch"
 	PictureService_PictureSearchByColor_FullMethodName         = "/api.go_web.v1.PictureService/PictureSearchByColor"
 	PictureService_PictureListEdit_FullMethodName              = "/api.go_web.v1.PictureService/PictureListEdit"
@@ -64,7 +65,8 @@ type PictureServiceClient interface {
 	// 爬取网图
 	PictureUploadByBatch(ctx context.Context, in *PictureUploadByBatchRequest, opts ...grpc.CallOption) (*PictureUploadByBatchResponse, error)
 	// 分页获取图片 有缓存
-	PictureListCache(ctx context.Context, in *PictureListCacheRequest, opts ...grpc.CallOption) (*PictureListCacheResponse, error)
+	PictureListCache(ctx context.Context, in *PictureListRequest, opts ...grpc.CallOption) (*PictureListUsingResponse, error)
+	PictureSpaceListCache(ctx context.Context, in *PictureListRequest, opts ...grpc.CallOption) (*PictureListUsingResponse, error)
 	// 以图搜图
 	PictureSearchBySearch(ctx context.Context, in *PictureSearchBySearchRequest, opts ...grpc.CallOption) (*PictureSearchBySearchResponse, error)
 	// 根据颜色查询数据
@@ -185,10 +187,20 @@ func (c *pictureServiceClient) PictureUploadByBatch(ctx context.Context, in *Pic
 	return out, nil
 }
 
-func (c *pictureServiceClient) PictureListCache(ctx context.Context, in *PictureListCacheRequest, opts ...grpc.CallOption) (*PictureListCacheResponse, error) {
+func (c *pictureServiceClient) PictureListCache(ctx context.Context, in *PictureListRequest, opts ...grpc.CallOption) (*PictureListUsingResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(PictureListCacheResponse)
+	out := new(PictureListUsingResponse)
 	err := c.cc.Invoke(ctx, PictureService_PictureListCache_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *pictureServiceClient) PictureSpaceListCache(ctx context.Context, in *PictureListRequest, opts ...grpc.CallOption) (*PictureListUsingResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(PictureListUsingResponse)
+	err := c.cc.Invoke(ctx, PictureService_PictureSpaceListCache_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -272,7 +284,8 @@ type PictureServiceServer interface {
 	// 爬取网图
 	PictureUploadByBatch(context.Context, *PictureUploadByBatchRequest) (*PictureUploadByBatchResponse, error)
 	// 分页获取图片 有缓存
-	PictureListCache(context.Context, *PictureListCacheRequest) (*PictureListCacheResponse, error)
+	PictureListCache(context.Context, *PictureListRequest) (*PictureListUsingResponse, error)
+	PictureSpaceListCache(context.Context, *PictureListRequest) (*PictureListUsingResponse, error)
 	// 以图搜图
 	PictureSearchBySearch(context.Context, *PictureSearchBySearchRequest) (*PictureSearchBySearchResponse, error)
 	// 根据颜色查询数据
@@ -323,8 +336,11 @@ func (UnimplementedPictureServiceServer) PictureReview(context.Context, *Picture
 func (UnimplementedPictureServiceServer) PictureUploadByBatch(context.Context, *PictureUploadByBatchRequest) (*PictureUploadByBatchResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method PictureUploadByBatch not implemented")
 }
-func (UnimplementedPictureServiceServer) PictureListCache(context.Context, *PictureListCacheRequest) (*PictureListCacheResponse, error) {
+func (UnimplementedPictureServiceServer) PictureListCache(context.Context, *PictureListRequest) (*PictureListUsingResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method PictureListCache not implemented")
+}
+func (UnimplementedPictureServiceServer) PictureSpaceListCache(context.Context, *PictureListRequest) (*PictureListUsingResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method PictureSpaceListCache not implemented")
 }
 func (UnimplementedPictureServiceServer) PictureSearchBySearch(context.Context, *PictureSearchBySearchRequest) (*PictureSearchBySearchResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method PictureSearchBySearch not implemented")
@@ -543,7 +559,7 @@ func _PictureService_PictureUploadByBatch_Handler(srv interface{}, ctx context.C
 }
 
 func _PictureService_PictureListCache_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(PictureListCacheRequest)
+	in := new(PictureListRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
@@ -555,7 +571,25 @@ func _PictureService_PictureListCache_Handler(srv interface{}, ctx context.Conte
 		FullMethod: PictureService_PictureListCache_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(PictureServiceServer).PictureListCache(ctx, req.(*PictureListCacheRequest))
+		return srv.(PictureServiceServer).PictureListCache(ctx, req.(*PictureListRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _PictureService_PictureSpaceListCache_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(PictureListRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PictureServiceServer).PictureSpaceListCache(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PictureService_PictureSpaceListCache_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PictureServiceServer).PictureSpaceListCache(ctx, req.(*PictureListRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -700,6 +734,10 @@ var PictureService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "PictureListCache",
 			Handler:    _PictureService_PictureListCache_Handler,
+		},
+		{
+			MethodName: "PictureSpaceListCache",
+			Handler:    _PictureService_PictureSpaceListCache_Handler,
 		},
 		{
 			MethodName: "PictureSearchBySearch",
